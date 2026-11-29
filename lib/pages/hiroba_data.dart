@@ -291,6 +291,32 @@ OnlineEvent _festivalEvent(HirobaFestival f, int year) => OnlineEvent(
       howTo: '写真かひとことで参加。みんなで${f.goal}こ集めよう',
     );
 
+// テスト用のページの見本：その種類のイベント（今週のもの。お祭りは最初のお祭り）
+OnlineEvent? sampleEventOfKind(String kind, DateTime now) {
+  if (kind == 'fes') {
+    final f = currentFestival(now) ?? hirobaFestivals.first;
+    final e = _festivalEvent(f, now.year);
+    return OnlineEvent(
+      kind: e.kind,
+      emoji: e.emoji,
+      title: e.title,
+      theme: e.theme,
+      start: now.subtract(const Duration(days: 1)),
+      end: now.add(const Duration(days: 3)),
+      colors: e.colors,
+      style: e.style,
+      span: e.span,
+      goal: e.goal,
+      howTo: e.howTo,
+    );
+  }
+  final week = [..._weekEvents(mondayOf(now)), ..._weekEvents(mondayOf(now).add(const Duration(days: 7)))];
+  for (final e in week) {
+    if (e.kind == kind && now.isBefore(e.end)) return e;
+  }
+  return null;
+}
+
 // いま開いているイベント（お祭りがいちばん上）
 List<OnlineEvent> liveOnlineEvents(DateTime now) {
   final list = <OnlineEvent>[];

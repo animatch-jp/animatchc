@@ -114,10 +114,16 @@ class MyApp extends StatelessWidget {
                   : _preview == 'extras'
                   ? const EventExtrasPreview()
                   : _preview == 'room'
-                  ? HirobaRoomPage(room: liveOnlineEvents(DateTime.now()).isNotEmpty
-                      ? liveOnlineEvents(DateTime.now()).first.room
-                      : animalGroups.first.room)
+                  ? _roomPreview()
                   : const SplashPage(),
     );
   }
+}
+
+// テスト用：?preview=room&kind=challenge|talk|photo|fes
+Widget _roomPreview() {
+  final kind = Uri.base.queryParameters['kind'] ?? 'challenge';
+  final ev = sampleEventOfKind(kind, DateTime.now());
+  if (ev == null) return HirobaRoomPage(room: animalGroups.first.room, preview: true);
+  return HirobaRoomPage(room: ev.room, preview: true, previewEvent: ev);
 }

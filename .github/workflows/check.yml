@@ -51,6 +51,26 @@ jobs:
           echo "::notice title=点検の結果::warning ${w}件、info ${i}件"
           exit $code
 
+      # イベントの写真と、テスト用のページの見本の写真（Unsplash）。リポジトリには入れず、組み立てる前にそろえる
+      - name: 写真をそろえる
+        shell: bash
+        run: |
+          set -e
+          mkdir -p assets/photos
+          get() { curl -fsSL --retry 3 -o "assets/photos/$1" "https://images.unsplash.com/$2?ixlib=rb-4.1.0&fm=jpg&q=78&$3" || echo "::warning title=写真::$1 を取れませんでした"; }
+          get ev_challenge.jpg photo-1708877008572-442a1587deac "w=1080&h=1350&fit=crop&crop=entropy"
+          get ev_talk.jpg      photo-1788974720275-b07f39e458c4 "w=1080&h=1350&fit=crop&crop=entropy"
+          get ev_fes.jpg       photo-1760877343161-6fc58bc79ea4 "w=1080&h=1350&fit=crop&crop=entropy"
+          get ev_photo.jpg     photo-1594592237655-9f7e51330b93 "w=1080&h=1350&fit=crop&crop=entropy"
+          get pet_a.jpg  photo-1629740067905-bd3f515aa739 "w=480&h=480&fit=crop&crop=faces,entropy"
+          get pet_b.jpg  photo-1596854372745-0906a0593bca "w=480&h=480&fit=crop&crop=faces,entropy"
+          get pet_c.jpg  photo-1705587226186-bbb26978b7a0 "w=480&h=480&fit=crop&crop=faces,entropy"
+          get pet_d.jpg  photo-1490650034439-fd184c3c86a5 "w=480&h=480&fit=crop&crop=faces,entropy"
+          get pet_e.jpg  photo-1698949654875-544ecfef27ac "w=480&h=480&fit=crop&crop=faces,entropy"
+          get pet_f.jpg  photo-1585075489243-82997ab78227 "w=480&h=480&fit=crop&crop=faces,entropy"
+          get pet_me.jpg photo-1612163863388-20210dd24336 "w=480&h=480&fit=crop&crop=faces,entropy"
+          ls -la assets/photos
+
       - name: Web版を組み立てる
         shell: bash
         run: |

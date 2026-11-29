@@ -18,6 +18,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../widgets/motion.dart';
+import 'event_stage.dart';
 import 'hiroba_data.dart';
 import 'hiroba_room_page.dart';
 
@@ -297,7 +298,9 @@ class TalkBoard extends StatefulWidget {
     required this.onTopic,
     required this.color,
     this.faces,
+    this.showButton = true,
   });
+  final bool showButton;
   final DateTime start, end;
   final String theme;
   final int rsvpCount;
@@ -358,13 +361,15 @@ class _TalkBoardState extends State<TalkBoard> {
         Text(widget.rsvpCount == 0 ? '参加予定はまだいません' : '${widget.rsvpCount}人が参加予定',
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _ink)),
         const SizedBox(height: 10),
-        _bigButton(widget.rsvped ? '参加予定にしています（やめる）' : '参加する（予定に入れる）', c, widget.onRsvp,
-            icon: widget.rsvped ? Icons.event_available_rounded : Icons.event_rounded, outlined: widget.rsvped),
-        const SizedBox(height: 4),
-        Text('参加予定にすると、始まる前にホームでお知らせします',
+        if (widget.showButton) ...[
+          _bigButton(widget.rsvped ? '参加予定にしています（やめる）' : '参加する（予定に入れる）', c, widget.onRsvp,
+              icon: widget.rsvped ? Icons.event_available_rounded : Icons.event_rounded, outlined: widget.rsvped),
+          const SizedBox(height: 4),
+        ],
+        Text(widget.rsvped ? '参加予定です。始まる前にホームでお知らせします' : '参加予定にすると、始まる前にホームでお知らせします',
             style: TextStyle(fontSize: 11, color: Colors.grey[600])),
         const SizedBox(height: 14),
-        const Text('話すことのカード（押すと書く欄に入ります）',
+        const Text('話すことのカード（押すと、そのまま書けます）',
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _ink)),
         const SizedBox(height: 8),
         SizedBox(
@@ -678,7 +683,7 @@ class PhotoPodium extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: i == 0 ? const Color(0xFFFFC83D) : Colors.white, width: 3),
                       boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 8, offset: Offset(0, 3))],
-                      image: DecorationImage(image: NetworkImage(top[i].url), fit: BoxFit.cover),
+                      image: DecorationImage(image: stageImage(top[i].url), fit: BoxFit.cover),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -746,7 +751,7 @@ class PhotoGrid extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16),
             child: Stack(fit: StackFit.expand, children: [
-              Image.network(p.url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: const Color(0xFFEDE6DE))),
+              Image(image: stageImage(p.url), fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: const Color(0xFFEDE6DE))),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
