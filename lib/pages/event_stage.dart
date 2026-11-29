@@ -93,8 +93,9 @@ class EventStage extends StatelessWidget {
             key: ValueKey('walker_${moving[i].id}'),
             walker: moving[i],
             seed: i,
+            count: moving.length,
             areaW: w,
-            y: h * (.60 + (i % 3) * .095),
+            y: h * (.57 + (i % 3) * .09),
             onTap: () => onTapWalker(moving[i]),
           ),
         for (final x in waiting)
@@ -110,9 +111,17 @@ class EventStage extends StatelessWidget {
 
 // 歩く子（写真の丸と、名前の札）
 class _Walker extends StatefulWidget {
-  const _Walker({super.key, required this.walker, required this.seed, required this.areaW, required this.y, required this.onTap});
+  const _Walker({
+    super.key,
+    required this.walker,
+    required this.seed,
+    required this.count,
+    required this.areaW,
+    required this.y,
+    required this.onTap,
+  });
   final StageWalker walker;
-  final int seed;
+  final int seed, count;
   final double areaW, y;
   final VoidCallback onTap;
 
@@ -121,11 +130,8 @@ class _Walker extends StatefulWidget {
 }
 
 class _WalkerState extends State<_Walker> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: Duration(seconds: 16 + (widget.seed * 5) % 11),
-    value: (widget.seed * .37 + .1) % 1,
-  );
+  // みんな同じ速さで、間をあけて歩く（重ならないように）
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 26));
   bool _started = false;
 
   @override
@@ -136,7 +142,7 @@ class _WalkerState extends State<_Walker> with SingleTickerProviderStateMixin {
       _c.stop();
     } else if (!_started) {
       _started = true;
-      _c.repeat(reverse: true);
+      _c.repeat();
     }
   }
 
@@ -153,9 +159,12 @@ class _WalkerState extends State<_Walker> with SingleTickerProviderStateMixin {
     return AnimatedBuilder(
       animation: _c,
       builder: (context, child) {
-        final t = Curves.easeInOutSine.transform(_c.value);
-        final going = _c.status == AnimationStatus.forward;
-        final step = math.sin(_c.value * math.pi * 2 * 9);
+        final n = math.max(1, widget.count);
+        // 列ごとに少しずらして、同じ列の子は均等に並ぶ
+        final u = (_c.value + widget.seed / n + (widget.seed % 3) * .11) % 1;
+        final going = u < .5;
+        final t = Curves.easeInOutSine.transform(going ? u * 2 : (1 - u) * 2);
+        final step = math.sin(u * math.pi * 2 * 14);
         return Positioned(
           left: 14 + span * t,
           top: widget.y - step.abs() * 4,
@@ -190,7 +199,7 @@ class _PetBadge extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Container(
-          constraints: const BoxConstraints(maxWidth: 96),
+          constraints: BoxConstraints(maxWidth: walker.waiting ? 140 : 96),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
             color: walker.me ? const Color(0xFFFFC83D) : Colors.white.withValues(alpha: .93),

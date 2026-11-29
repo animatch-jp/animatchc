@@ -875,7 +875,7 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     final stageH = math.min(screenH * .56, 470.0);
     final c = room.colors.last;
     return CustomScrollView(slivers: [
-      _stageBar(stageH, uids, everyone.length),
+      _stageBar(stageH, uids, everyone.length, photo: _stagePhoto(photos)),
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(14, 2, 14, 0),
         sliver: SliverList(delegate: SliverChildListDelegate([..._extras(posts), _toolRow()])),
@@ -950,7 +950,14 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
       );
 
   // いちばん上：イベントの写真と、歩く子たち
-  Widget _stageBar(double stageH, List<String> uids, int people) {
+  // 写真大会は、いま1位の写真をいちばん上に（まだなければイベントの写真）
+  String _stagePhoto(List<PhotoEntry> photos) {
+    if (room.id != 'photo' || photos.isEmpty) return eventPhotoOf(room.id);
+    final top = [...photos]..sort((a, b) => b.paws.compareTo(a.paws));
+    return top.first.url;
+  }
+
+  Widget _stageBar(double stageH, List<String> uids, int people, {required String photo}) {
     final top = MediaQuery.of(context).padding.top;
     return SliverAppBar(
       pinned: true,
@@ -969,7 +976,7 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
               bottom: 0,
               height: stageH,
               child: EventStage(
-                photo: eventPhotoOf(room.id),
+                photo: photo,
                 colors: room.colors,
                 header: _stageHeader(people),
                 walkers: _walkers(uids),
@@ -1033,7 +1040,7 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.pets, size: 15, color: Colors.white),
           const SizedBox(width: 6),
-          Text(people == 0 ? 'まだだれもいません。見るだけでも大丈夫' : '$people人が参加中',
+          Text(people == 0 ? 'まだだれもいません。見るだけでも大丈夫' : (_isOpen ? '$people人が参加中' : '$people人が参加予定'),
               style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900)),
         ]),
       ),
