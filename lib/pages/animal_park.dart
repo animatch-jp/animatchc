@@ -22,6 +22,7 @@ import '../widgets/motion.dart';
 import 'animal_map_page.dart';
 import 'event_extras.dart' show evtAddRally, evtKey, BadgeShelf, myEvtStream, evtMap;
 import 'event_hub_page.dart' show AnimalGroupPage, MeetBoardPage;
+import 'event_stage.dart';
 import 'hiroba_data.dart';
 import 'hiroba_room_page.dart';
 import 'report_page.dart';
@@ -155,7 +156,7 @@ String _sceneLabel(DateTime d) {
 // ============================================================
 
 const _art = 'assets/images/park.webp';
-const _artW = 1200.0, _artH = 2400.0;
+const _artW = 1200.0, _artH = 1500.0; // 12/1 作り直し（tools/park_art/gen2.py）
 
 // アプリのチェック用のお試し表示（テスト用のページだけ。PARK_PREVIEW をつけてビルドしたときだけ使える）
 const parkPreviewAllowed = bool.fromEnvironment('PARK_PREVIEW');
@@ -168,14 +169,45 @@ class _Spot {
 }
 
 const _spots = [
-  _Spot('areas', 'どうぶつエリア', 600, 300, 600, 445),
-  _Spot('photo', '写真スタジオ', 230, 700, 230, 830),
-  _Spot('yatai', '屋台', 970, 700, 970, 830),
-  _Spot('tent', '相談テント', 200, 1330, 200, 1450),
-  _Spot('bench', 'ベンチ広場', 990, 1330, 990, 1500),
-  _Spot('org', '保護団体の家', 250, 1880, 230, 2055),
-  _Spot('info', '案内所', 950, 1880, 950, 2045),
+  _Spot('areas', 'どうぶつエリア', 600, 210, 600, 362),
+  _Spot('photo', '写真スタジオ', 215, 520, 215, 660),
+  _Spot('yatai', '屋台', 985, 520, 985, 660),
+  _Spot('tent', '相談テント', 215, 930, 215, 1068),
+  _Spot('bench', 'ベンチ広場', 985, 930, 985, 1088),
+  _Spot('org', '保護団体の家', 240, 1290, 240, 1448),
+  _Spot('info', '案内所', 965, 1300, 965, 1398),
 ];
+
+// 12/1 社長「動物公園のイラストは全然ダメ。最初の画面からもっと工夫して」「実際のイベントと同じ感じの仕組みにして見やすく」
+//  ・最初の画面：上に公園の地図（上から見た本物に近い絵・季節で落ち葉や雪が舞う・開催中の場所は光る）、下にふつうのアプリのような場所の一覧
+//  ・場所に入ると、イベントの部屋と同じ形：上に本物の写真と、いまそこにいる子が歩く。下に「ここでできること」と、ここにいる子
+const _placePhotos = {
+  'areas': 'assets/photos/pk_areas.jpg',
+  'photo': 'assets/photos/ev_photo.jpg',
+  'yatai': 'assets/photos/ev_fes.jpg',
+  'tent': 'assets/photos/pk_tent.jpg',
+  'bench': 'assets/photos/ev_talk.jpg',
+  'org': 'assets/photos/pk_org.jpg',
+  'info': 'assets/photos/ev_challenge.jpg',
+};
+const _placeSub = {
+  'areas': '同じ動物を飼っている人の部屋',
+  'photo': '写真大会・みんなの写真',
+  'yatai': 'お祭り・チャレンジ',
+  'tent': '飼い方の相談',
+  'bench': '話しあい会',
+  'org': '保護団体・里親さがし',
+  'info': '近くで会うイベント（18歳以上）',
+};
+const _placeColors = {
+  'areas': [Color(0xFF8BC34A), Color(0xFF4E8A3A)],
+  'photo': [Color(0xFFFFB86B), Color(0xFFE07B39)],
+  'yatai': [Color(0xFFFF8A80), Color(0xFFD6423A)],
+  'tent': [Color(0xFF7BC6FF), Color(0xFF3F86D6)],
+  'bench': [Color(0xFFB39DDB), Color(0xFF7E57C2)],
+  'org': [Color(0xFFFFAB91), Color(0xFFC4623E)],
+  'info': [Color(0xFF81C784), Color(0xFF3F7A55)],
+};
 
 const _soudanRoom = HirobaRoom(
   id: 'soudan',
@@ -251,9 +283,7 @@ class _AnimalParkPageState extends State<AnimalParkPage> {
     super.initState();
     if (widget.preview) {
       _all = [
-        _Visitor('a', {'petName': 'こむぎ', 'at': 'bench'}),
-        _Visitor('b', {'petName': 'もち', 'at': 'bench'}),
-        _Visitor('c', {'petName': 'ぎん', 'at': 'photo'}),
+        for (final v in _previewVisitors(null)) v,
       ];
       return;
     }
@@ -303,14 +333,14 @@ class _AnimalParkPageState extends State<AnimalParkPage> {
     Navigator.push(
       context,
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 450),
-        reverseTransitionDuration: const Duration(milliseconds: 300),
-        pageBuilder: (_, __, ___) => _ParkScenePage(spot: s, preview: widget.preview),
+        transitionDuration: const Duration(milliseconds: 380),
+        reverseTransitionDuration: const Duration(milliseconds: 260),
+        pageBuilder: (_, __, ___) => _ParkPlacePage(spot: s, preview: widget.preview),
         transitionsBuilder: (_, a, __, child) {
           final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
           return FadeTransition(
             opacity: c,
-            child: ScaleTransition(scale: Tween(begin: .92, end: 1.0).animate(c), child: child),
+            child: ScaleTransition(scale: Tween(begin: .94, end: 1.0).animate(c), child: child),
           );
         },
       ),
@@ -321,51 +351,158 @@ class _AnimalParkPageState extends State<AnimalParkPage> {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final top = MediaQuery.of(context).padding.top;
+    final total = _all.length;
     return Scaffold(
-      backgroundColor: const Color(0xFF8FD068),
-      body: LayoutBuilder(builder: (context, c) {
-        final W = c.maxWidth, H = c.maxHeight;
-        final sc = math.max(W / _artW, H / _artH);
-        final ox = (W - _artW * sc) / 2, oy = (H - _artH * sc) / 2;
-        Offset at(double x, double y) => Offset(ox + x * sc, oy + y * sc);
-        return Stack(children: [
-          Positioned.fill(child: Image.asset(_art, fit: BoxFit.cover)),
-          Positioned.fill(child: IgnorePointer(child: ColoredBox(color: _tintOf(now)))),
-          // 建物を押す
-          for (final s in _spots)
-            Positioned(
-              left: at(s.ax, s.ay).dx - 150 * sc,
-              top: at(s.ax, s.ay).dy - 160 * sc,
-              width: 300 * sc,
-              height: (s.ly - s.ay + 200) * sc,
-              child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _open(s)),
-            ),
-          for (final s in _spots) _label(s, at(s.lx, s.ly), now),
-          Positioned(
-            left: 12,
-            right: 12,
-            top: top + 8,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xF2FFFAF4),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 3))],
+      backgroundColor: const Color(0xFFF6F1E7),
+      body: CustomScrollView(slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(18, top + 14, 18, 10),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('どうぶつ公園', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: _ink)),
+                  const SizedBox(height: 2),
+                  Text('${_sceneLabel(now)}の公園', style: TextStyle(fontSize: 13, color: Colors.grey[700])),
+                ]),
               ),
-              child: Row(children: [
-                const Text('どうぶつ公園', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: _ink)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text('${_sceneLabel(now)}・場所を押すと入れます',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: Colors.grey[700])),
-                ),
-              ]),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.pets, size: 16, color: _orange),
+                  const SizedBox(width: 5),
+                  Text('いま $total匹', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: _ink)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+        // 地図（押すと、その場所に入る）
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: AspectRatio(
+                aspectRatio: _artW / _artH,
+                child: LayoutBuilder(builder: (context, c) {
+                  final sc = c.maxWidth / _artW;
+                  Offset at(double x, double y) => Offset(x * sc, y * sc);
+                  return Stack(children: [
+                    Positioned.fill(child: Image.asset(_art, fit: BoxFit.fill)),
+                    Positioned.fill(child: IgnorePointer(child: ColoredBox(color: _tintOf(now)))),
+                    for (final s in _spots)
+                      if (_liveAt(s.key, now))
+                        Positioned(
+                          left: at(s.ax, s.ay).dx - 70,
+                          top: at(s.ax, s.ay).dy - 70,
+                          width: 140,
+                          height: 140,
+                          child: const IgnorePointer(child: _LiveRing()),
+                        ),
+                    Positioned.fill(child: IgnorePointer(child: _SeasonFx(season: _seasonOf(now)))),
+                    for (final s in _spots)
+                      Positioned(
+                        left: at(s.ax, s.ay).dx - 70,
+                        top: at(s.ax, s.ay).dy - 64,
+                        width: 140,
+                        height: at(0, s.ly - s.ay).dy + 84,
+                        child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _open(s)),
+                      ),
+                    for (final s in _spots) _label(s, at(s.lx, s.ly), now),
+                  ]);
+                }),
+              ),
             ),
           ),
-        ]);
-      }),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 20, 18, 8),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              const Text('場所をえらぶ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: _ink)),
+              const Spacer(),
+              Text('地図を押しても入れます', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+            ]),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 28),
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate((_, i) => _row(_spots[i], now), childCount: _spots.length),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  bool _liveAt(String key, DateTime now) {
+    if (key != 'photo' && key != 'yatai' && key != 'bench') return false;
+    final e = _eventAt(key, now);
+    return e != null && e.isLive(now);
+  }
+
+  // 一覧の1行（ふつうのアプリと同じ形：写真・名前・何をする場所か・いま何匹）
+  Widget _row(_Spot s, DateTime now) {
+    final n = _all.where((v) => v.data()['at'] == s.key).length;
+    final live = _liveAt(s.key, now);
+    final e = live ? _eventAt(s.key, now) : null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => _open(s),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image(
+                  image: stageImage(_placePhotos[s.key]!),
+                  width: 64,
+                  height: 64,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(width: 64, height: 64, color: _placeColors[s.key]!.first),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Flexible(
+                      child: Text(s.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _ink)),
+                    ),
+                    if (live) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(color: const Color(0xFFE84A5F), borderRadius: BorderRadius.circular(8)),
+                        child: const Text('開催中', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white)),
+                      ),
+                    ],
+                  ]),
+                  const SizedBox(height: 3),
+                  Text(e != null ? e.title : _placeSub[s.key]!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13, color: Colors.grey[700])),
+                ]),
+              ),
+              const SizedBox(width: 8),
+              if (n > 0)
+                Text('いま$n匹', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: _orange)),
+              Icon(Icons.chevron_right_rounded, color: Colors.grey[400]),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 
@@ -1538,4 +1675,595 @@ class ParkScenePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _ParkScenePage(spot: _spots[4], preview: true);
+}
+
+// ============================================================
+// 12/1 作り直し：公園の最初の画面の動き・場所の中（イベントの部屋と同じ形）
+// ============================================================
+
+// テスト用のページの見本の子
+List<_Visitor> _previewVisitors(String? at) {
+  const pv = 'assets/photos/';
+  final list = [
+    _Visitor('p1', {'petName': 'こむぎ', 'petImage': '${pv}pet_a.jpg', 'at': 'bench', 'ribbon': 'ok'}),
+    _Visitor('p2', {'petName': 'ミルク', 'petImage': '${pv}pet_b.jpg', 'at': 'bench', 'ribbon': 'ok'}),
+    _Visitor('p3', {'petName': 'もち', 'petImage': '${pv}pet_c.jpg', 'at': 'photo', 'ribbon': 'slow'}),
+    _Visitor('p4', {'petName': 'ぎん', 'petImage': '${pv}pet_d.jpg', 'at': 'bench', 'ribbon': 'ok'}),
+    _Visitor('p5', {'petName': 'ポテト', 'petImage': '${pv}pet_e.jpg', 'at': 'areas', 'ribbon': 'ok'}),
+    _Visitor('p6', {'petName': 'あんず', 'petImage': '${pv}pet_f.jpg', 'at': 'areas', 'ribbon': 'ok'}),
+    _Visitor('p7', {'petName': 'こてつ', 'petImage': '${pv}pet_g.jpg', 'at': 'areas', 'ribbon': 'look'}),
+    _Visitor('p8', {'petName': 'だいふく', 'petImage': '${pv}pet_h.jpg', 'at': 'tent', 'ribbon': 'ok'}),
+    _Visitor('p9', {'petName': 'ぴーちゃん', 'petImage': '${pv}pet_i.jpg', 'at': 'bench', 'ribbon': 'ok'}),
+    _Visitor('p10', {'petName': 'ゆき', 'petImage': '${pv}pet_j.jpg', 'at': 'yatai', 'ribbon': 'ok'}),
+    _Visitor('p11', {'petName': 'きなこ', 'petImage': '${pv}pet_k.jpg', 'at': 'bench', 'ribbon': 'ok'}),
+    _Visitor('p12', {'petName': 'くるみ', 'petImage': '${pv}pet_l.jpg', 'at': 'photo', 'ribbon': 'ok'}),
+  ];
+  return at == null ? list : list.where((v) => v.data()['at'] == at).toList();
+}
+
+// 開催中の場所が、ゆっくり光る
+class _LiveRing extends StatefulWidget {
+  const _LiveRing();
+  @override
+  State<_LiveRing> createState() => _LiveRingState();
+}
+
+class _LiveRingState extends State<_LiveRing> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _c.value = .5;
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (_, __) => CustomPaint(painter: _RingPainter(_c.value)),
+      );
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.t);
+  final double t;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    for (final k in [0.0, .5]) {
+      final v = (t + k) % 1;
+      canvas.drawCircle(
+        c,
+        size.width * (.18 + .32 * v),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..color = const Color(0xFFFFE08A).withValues(alpha: (1 - v) * .85),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter o) => o.t != t;
+}
+
+// 季節の動き：春は花びら・秋は落ち葉・冬は雪（夏は動かさない）
+class _SeasonFx extends StatefulWidget {
+  const _SeasonFx({required this.season});
+  final _Season season;
+  @override
+  State<_SeasonFx> createState() => _SeasonFxState();
+}
+
+class _SeasonFxState extends State<_SeasonFx> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 24));
+  final _bits = List.generate(22, (i) {
+    final r = math.Random(i * 7 + 3);
+    return (x: r.nextDouble(), phase: r.nextDouble(), speed: .6 + r.nextDouble() * .8, size: .7 + r.nextDouble() * .7, hue: r.nextInt(3));
+  });
+  bool _still = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _still = MediaQuery.of(context).disableAnimations;
+    if (_still) {
+      _c.stop();
+    } else if (!_c.isAnimating && widget.season != _Season.summer) {
+      _c.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_still || widget.season == _Season.summer) return const SizedBox.shrink();
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, __) => CustomPaint(painter: _FxPainter(_c.value, widget.season, _bits)),
+    );
+  }
+}
+
+class _FxPainter extends CustomPainter {
+  _FxPainter(this.t, this.season, this.bits);
+  final double t;
+  final _Season season;
+  final List<({double x, double phase, double speed, double size, int hue})> bits;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const leaf = [Color(0xFFD9822B), Color(0xFFC4542F), Color(0xFFE8B23C)];
+    const petal = [Color(0xFFF8C8D4), Color(0xFFF4B6C8), Color(0xFFFFE4EC)];
+    for (final b in bits) {
+      final v = (t * b.speed + b.phase) % 1;
+      final y = -20 + (size.height + 40) * v;
+      final x = size.width * b.x + math.sin(v * math.pi * 4 + b.phase * 6) * 18 - v * 30;
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(v * math.pi * 6 * (b.hue.isEven ? 1 : -1));
+      final p = Paint();
+      switch (season) {
+        case _Season.winter:
+          p.color = Colors.white.withValues(alpha: .85);
+          canvas.drawCircle(Offset.zero, 2.6 * b.size, p);
+        case _Season.spring:
+          p.color = petal[b.hue];
+          canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 7 * b.size, height: 4.6 * b.size), p);
+        default:
+          p.color = leaf[b.hue];
+          final path = Path()
+            ..moveTo(0, -6 * b.size)
+            ..quadraticBezierTo(5 * b.size, 0, 0, 6 * b.size)
+            ..quadraticBezierTo(-5 * b.size, 0, 0, -6 * b.size);
+          canvas.drawShadow(path, Colors.black, 1.5, false);
+          canvas.drawPath(path, p);
+      }
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FxPainter o) => o.t != t;
+}
+
+// ---------- 場所の中（イベントの部屋と同じ形） ----------
+
+class _ParkPlacePage extends StatefulWidget {
+  const _ParkPlacePage({required this.spot, this.preview = false});
+  final _Spot spot;
+  final bool preview;
+
+  @override
+  State<_ParkPlacePage> createState() => _ParkPlacePageState();
+}
+
+class _ParkPlacePageState extends State<_ParkPlacePage> {
+  final String _day = parkDateKey();
+  StreamSubscription<List<_Visitor>>? _sub;
+  List<_Visitor> _docs = [];
+  final Set<String> _shown = {};
+
+  _Spot get s => widget.spot;
+  String? get _uid => widget.preview ? 'me' : FirebaseAuth.instance.currentUser?.uid;
+  List<Color> get _colors => _placeColors[s.key]!;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.preview) {
+      _docs = [
+        _Visitor('me', {'petName': 'うちの子', 'petImage': 'assets/photos/pet_me.jpg', 'at': s.key, 'ribbon': 'ok'}),
+        ..._previewVisitors(s.key),
+        ..._previewVisitors('bench').where((v) => s.key != 'bench').take(3),
+      ];
+      return;
+    }
+    BlockedUsers.instance.ensureListening();
+    _enter();
+    _sub = _parkStream(_day).listen((v) {
+      _docs = v;
+      _checkHello(v);
+      if (mounted) setState(() {});
+    }, onError: (e) => debugPrint('公園のエラー: $e'));
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    final uid = _uid;
+    if (!widget.preview && uid != null) {
+      _userDoc(uid).update({'park.at': '', 'park.updatedAt': FieldValue.serverTimestamp()}).catchError((e) {
+        debugPrint('公園を出るときのエラー: $e');
+      });
+    }
+    super.dispose();
+  }
+
+  // この場所に入る（いまいる場所を書く。お祭りのあいだは、スタンプラリーのスタンプもたまる）
+  Future<void> _enter() async {
+    final uid = _uid;
+    if (uid == null) return;
+    for (final e in liveOnlineEvents(DateTime.now())) {
+      if (e.kind == 'fes') evtAddRally(evtKey(e.room), s.key);
+    }
+    try {
+      await _userDoc(uid).update({'park.at': s.key, 'park.updatedAt': FieldValue.serverTimestamp()});
+    } catch (e) {
+      debugPrint('場所に入れませんでした: $e');
+    }
+  }
+
+  // だれかが、うちの子にあいさつしてくれたとき
+  void _checkHello(List<_Visitor> v) {
+    final me = _uid;
+    if (me == null || !mounted) return;
+    for (final d in v) {
+      final data = d.data();
+      if (data['to'] != me || data['say'] == null) continue;
+      final at = (data['sayAt'] as Timestamp?)?.toDate();
+      if (at == null || DateTime.now().difference(at).inMinutes > 3) continue;
+      if (!_shown.add('${d.id}_${at.millisecondsSinceEpoch}')) continue;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('${data['petName']}が「${data['say']}」とあいさつしてくれました'),
+        action: SnackBarAction(label: 'かえす', onPressed: () => _openTag(d)),
+      ));
+    }
+  }
+
+  List<_Visitor> get _here {
+    final uid = _uid;
+    final out = _docs.where((d) => d.data()['at'] == s.key && d.id != uid).toList();
+    final me = _docs.where((d) => d.id == uid);
+    return [...me, ...out];
+  }
+
+  _Visitor? get _meDoc {
+    for (final d in _docs) {
+      if (d.id == _uid) return d;
+    }
+    return null;
+  }
+
+  void _openTag(_Visitor d) {
+    final uid = _uid;
+    if (widget.preview || d.id == uid) {
+      _previewTag(d);
+      return;
+    }
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => _NameTagSheet(
+        doc: d,
+        me: _meDoc,
+        myUid: uid,
+        onSent: (p) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('「$p」とあいさつしました'))),
+      ),
+    );
+  }
+
+  // テスト用のページ・自分の子：大きな写真と名前だけ
+  void _previewTag(_Visitor d) {
+    final data = d.data();
+    final img = data['petImage'] as String?;
+    final isMe = d.id == _uid;
+    final ribbon = ribbonOf(data['ribbon'] as String?);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFFFFFAF4),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 128,
+              height: 128,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: _colors.first,
+                border: Border.all(color: isMe ? const Color(0xFFFFC83D) : Colors.white, width: 5),
+                image: img == null ? null : DecorationImage(image: stageImage(img), fit: BoxFit.cover),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text('${data['petName']}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: _ink)),
+            const SizedBox(height: 4),
+            Text(isMe ? 'あなたの子' : ribbon.label, style: TextStyle(fontSize: 14, color: Colors.grey[700])),
+            const SizedBox(height: 16),
+            if (!isMe && ribbon.id != 'look')
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: _colors.last, shape: const StadiumBorder()),
+                  onPressed: () {
+                    Navigator.pop(sheet);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('（お試し表示）${data['petName']}に「こんにちは🐾」とあいさつしました')));
+                  },
+                  icon: const Icon(Icons.waving_hand_rounded),
+                  label: const Text('あいさつする', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  void _go(Widget page) {
+    if (widget.preview) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('（お試し表示）ここで中に入ります')));
+      return;
+    }
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+  }
+
+  ({String desc, String? button, VoidCallback? onTap}) _what(DateTime now) {
+    switch (s.key) {
+      case 'areas':
+        return (desc: '同じ動物を飼っている人の部屋と会があります。下から、うちの子の動物をえらんでください。', button: null, onTap: null);
+      case 'tent':
+        return (
+          desc: '飼い方で困ったことを、先輩の飼い主さんに聞けるテントです。',
+          button: '相談テントに入る',
+          onTap: () => _go(HirobaRoomPage(room: _soudanRoom))
+        );
+      case 'org':
+        return (
+          desc: '保護団体の人たちの家です。新しい家族をさがしている子に会えます。',
+          button: '保護団体を見る',
+          onTap: () => _go(const AnimalMapPage(initialCategory: 'org'))
+        );
+      case 'info':
+        return (
+          desc: '近くで会うイベント（18歳以上）をさがしたり、ひらいたりできます。',
+          button: '会うイベントを見る',
+          onTap: () => _go(const MeetBoardPage())
+        );
+      default:
+        final e = _eventAt(s.key, now);
+        if (e == null) {
+          return (
+            desc: s.key == 'photo'
+                ? '写真大会をする場所です。いまは写真大会はありません。ここにいる子に、あいさつできます。'
+                : s.key == 'bench'
+                    ? '話しあい会をする広場です。いまは話しあい会はありません。ここにいる子に、あいさつできます。'
+                    : 'お祭りやチャレンジのときに屋台が出ます。いまはお休みです。',
+            button: null,
+            onTap: null
+          );
+        }
+        final live = e.isLive(now);
+        return (
+          desc: live ? 'いま「${e.title}」をやっています。' : '${whenText(e.start)}から「${e.title}」があります。',
+          button: live ? '${e.title}に参加する' : 'のぞいてみる',
+          onTap: () => _go(HirobaRoomPage(room: e.room))
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final top = MediaQuery.of(context).padding.top;
+    final stageH = math.min(MediaQuery.of(context).size.height * .58, 500.0);
+    final here = _here;
+    final what = _what(now);
+    final c = _colors.last;
+    final live = (s.key == 'photo' || s.key == 'yatai' || s.key == 'bench') && (_eventAt(s.key, now)?.isLive(now) ?? false);
+    final walkers = [
+      for (final d in here)
+        if (d.data()['petImage'] is String)
+          StageWalker(
+            id: d.id,
+            petName: '${d.data()['petName']}',
+            img: d.data()['petImage'] as String,
+            me: d.id == _uid,
+          ),
+    ];
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFF8F0),
+      body: CustomScrollView(slivers: [
+        SliverAppBar(
+          pinned: true,
+          expandedHeight: stageH,
+          backgroundColor: c,
+          foregroundColor: Colors.white,
+          iconTheme: const IconThemeData(color: Colors.white),
+          flexibleSpace: LayoutBuilder(builder: (context, box) {
+            final minH = kToolbarHeight + top;
+            final t = ((box.maxHeight - minH) / math.max(1, stageH - minH)).clamp(0.0, 1.0);
+            return ClipRect(
+              child: Stack(fit: StackFit.expand, children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: stageH,
+                  child: EventStage(
+                    photo: _placePhotos[s.key]!,
+                    colors: _colors,
+                    topPad: top + kToolbarHeight - 4,
+                    walkers: walkers,
+                    moreCount: math.max(0, here.length - walkers.length),
+                    onTapWalker: (w) {
+                      for (final d in here) {
+                        if (d.id == w.id) return _openTag(d);
+                      }
+                    },
+                    header: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      if (live)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(color: const Color(0xFFE84A5F), borderRadius: BorderRadius.circular(12)),
+                          child: const Text('開催中',
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
+                        ),
+                      Text(s.label,
+                          style: const TextStyle(
+                              fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white, height: 1.1)),
+                      const SizedBox(height: 4),
+                      Text(_placeSub[s.key]!,
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: .3),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.white54),
+                        ),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.pets, size: 15, color: Colors.white),
+                          const SizedBox(width: 5),
+                          Text('いま ${here.length}匹がここにいます',
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white)),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                ),
+                IgnorePointer(child: Opacity(opacity: 1 - t, child: ColoredBox(color: c))),
+                Positioned(
+                  left: 56,
+                  right: 16,
+                  top: top,
+                  height: kToolbarHeight,
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: (1 - t * 2).clamp(0.0, 1.0),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(s.label,
+                            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+                      ),
+                    ),
+                  ),
+                ),
+              ]),
+            );
+          }),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate([
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('ここでできること', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: c)),
+                  const SizedBox(height: 4),
+                  Text(what.desc, style: const TextStyle(fontSize: 16, height: 1.55, color: _ink)),
+                ]),
+              ),
+              if (s.key == 'areas') ...[
+                const SizedBox(height: 12),
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 2.6,
+                  children: [
+                    for (final g in animalGroups)
+                      Material(
+                        color: g.colors.first.withValues(alpha: .18),
+                        borderRadius: BorderRadius.circular(16),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () => _go(AnimalGroupPage(group: g)),
+                          child: Center(
+                            child: Text(g.name,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: g.colors.last)),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 20),
+              Text('いまここにいる子（${here.length}匹）',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: _ink)),
+              const SizedBox(height: 4),
+              Text('押すと、あいさつできます', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+              const SizedBox(height: 12),
+              if (here.isEmpty)
+                const Text('まだだれもいません。うちの子が一番乗りです', style: TextStyle(fontSize: 14, color: _ink))
+              else
+                Wrap(spacing: 10, runSpacing: 12, children: [
+                  for (final d in here)
+                    GestureDetector(
+                      onTap: () => _openTag(d),
+                      child: SizedBox(
+                        width: 72,
+                        child: Column(children: [
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: _colors.first.withValues(alpha: .3),
+                              border: Border.all(
+                                  color: d.id == _uid ? const Color(0xFFFFC83D) : ribbonOf(d.data()['ribbon'] as String?).color,
+                                  width: 3),
+                              image: d.data()['petImage'] is String
+                                  ? DecorationImage(image: stageImage(d.data()['petImage'] as String), fit: BoxFit.cover)
+                                  : null,
+                            ),
+                            child: d.data()['petImage'] is String ? null : Icon(Icons.pets, color: c),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(d.id == _uid ? 'うちの子' : '${d.data()['petName']}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _ink)),
+                        ]),
+                      ),
+                    ),
+                ]),
+              const SizedBox(height: 110),
+            ]),
+          ),
+        ),
+      ]),
+      bottomNavigationBar: what.button == null
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+                child: SizedBox(
+                  height: 56,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(backgroundColor: c, shape: const StadiumBorder()),
+                    onPressed: what.onTap,
+                    child: Text(what.button!, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
 }

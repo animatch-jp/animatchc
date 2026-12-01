@@ -106,7 +106,7 @@ class EventStage extends StatelessWidget {
             count: moving.length,
             areaW: w,
             depth: _lanes[i % 4],
-            y: h * (.5 + _lanes[i % 4] * .3),
+            y: h * (.47 + _lanes[i % 4] * .27),
             onTap: () => onTapWalker(moving[i]),
           ),
         if (hidden > 0)

@@ -75,6 +75,9 @@ jobs:
           get pet_j.jpg  photo-1606425270259-998c37268501 "w=480&h=480&fit=crop&crop=faces,entropy"
           get pet_k.jpg  photo-1770382069166-bb17c2fc1993 "w=480&h=480&fit=crop&crop=faces,entropy"
           get pet_l.jpg  photo-1452721226468-f95fb66ebf83 "w=480&h=480&fit=crop&crop=faces,entropy"
+          get pk_areas.jpg photo-1619333774340-3a878585c2e4 "w=1080&h=1350&fit=crop&crop=entropy"
+          get pk_tent.jpg photo-1597684801074-f8628f77dc9a "w=1080&h=1350&fit=crop&crop=entropy"
+          get pk_org.jpg photo-1542583479-28899e4763ea "w=1080&h=1350&fit=crop&crop=entropy"
           ls -la assets/photos
 
       - name: Web版を組み立てる
