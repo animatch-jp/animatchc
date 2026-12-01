@@ -478,11 +478,11 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: SizedBox(
-        height: 34,
+        height: 40,
         child: Stack(children: [
           for (var i = 0; i < show.length; i++)
             Positioned(
-              left: 24.0 * i,
+              left: 30.0 * i,
               child: _Appear(
                 id: 'face_${room.id}_x_${show[i]}',
                 delayMs: 150 + i * 70,
@@ -491,9 +491,19 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
                   future: _author(show[i]),
                   builder: (context, s) {
                     final img = s.data == null || s.data!.pets.isEmpty ? null : _okSrc(s.data!.pets.first['imageUrl']);
-                    return Container(
-                      width: 34,
-                      height: 34,
+                    final a = s.data;
+                    return GestureDetector(
+                      onTap: a == null || img == null
+                          ? null
+                          : () => _tapWalker(StageWalker(
+                                id: show[i],
+                                petName: ((a.pets.first['name'] as String?) ?? '').trim(),
+                                img: img,
+                                owner: a.name,
+                              )),
+                      child: Container(
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: room.colors.first.withValues(alpha: .2),
@@ -501,7 +511,7 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
                         image: img == null ? null : DecorationImage(image: stageImage(img), fit: BoxFit.cover),
                       ),
                       child: img == null ? Icon(Icons.pets, size: 15, color: room.colors.last) : null,
-                    );
+                    ));
                   },
                 ),
               ),
@@ -632,41 +642,28 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     return out;
   }
 
+  // 12/1 社長「みんなの写真を押したときに何も表示しない」→ 画面いっぱいの写真。左右で次の写真、2回たたくか下のボタンで応援
+  List<PhotoEntry> _shownPhotos = const [];
   void _openPhoto(PhotoEntry p) {
-    showDialog(
-      context: context,
-      builder: (dc) => Dialog(
-        insetPadding: const EdgeInsets.all(16),
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          AspectRatio(aspectRatio: 4 / 5, child: Image(image: stageImage(p.url), fit: BoxFit.cover)),
-          if (((_postById[p.id]?['text'] as String?) ?? '').isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Text(_postById[p.id]!['text'] as String,
-                  style: const TextStyle(fontSize: 15, color: _brown, height: 1.5)),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-            child: Row(children: [
-              Expanded(
-                child: Text(p.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _brown)),
-              ),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: p.voted ? Colors.grey : room.colors.last),
-                onPressed: () {
-                  Navigator.pop(dc);
-                  _toggleReaction(p.id, 'paw', p.voted);
-                },
-                icon: const Text('🐾'),
-                label: Text(p.voted ? '応援をやめる' : '応援する（${p.paws}）'),
-              ),
-            ]),
-          ),
-        ]),
+    final list = _shownPhotos.any((x) => x.id == p.id) ? _shownPhotos : [p];
+    final start = math.max(0, list.indexWhere((x) => x.id == p.id));
+    Navigator.of(context).push(PageRouteBuilder(
+      opaque: false,
+      barrierColor: Colors.black,
+      transitionDuration: const Duration(milliseconds: 220),
+      reverseTransitionDuration: const Duration(milliseconds: 180),
+      pageBuilder: (_, __, ___) => _PhotoViewer(
+        photos: list,
+        start: start,
+        color: room.colors.last,
+        textOf: (id) => ((_postById[id]?['text'] as String?) ?? '').trim(),
+        authorOf: (uid) => uid.isEmpty ? Future.value(null) : _author(uid),
+        safeImg: _okSrc,
+        onCheer: (x, voted) => _toggleReaction(x.id, 'paw', voted),
+        onMenu: widget.preview ? null : (x) => _postMenu(x.id, _postById[x.id] ?? const <String, dynamic>{}),
       ),
-    );
+      transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
+    ));
   }
 
   // ---------- 書いた人（ペットの写真・飼い主のプロフィール） ----------
@@ -870,9 +867,10 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
       if (u != me && !uids.contains(u)) uids.add(u);
     }
     final photos = _photoEntries(posts);
+    _shownPhotos = photos;
     final texts = posts.where((p) => _okSrc(p.d['imageUrl']) == null).toList();
     final screenH = MediaQuery.of(context).size.height;
-    final stageH = math.min(screenH * .56, 470.0);
+    final stageH = math.min(screenH * .62, 530.0); // 12/1 社長「写真がちょっと狭すぎる」
     final c = room.colors.last;
     return CustomScrollView(slivers: [
       _stageBar(stageH, uids, everyone.length, photo: _stagePhoto(photos)),
@@ -959,6 +957,7 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
 
   Widget _stageBar(double stageH, List<String> uids, int people, {required String photo}) {
     final top = MediaQuery.of(context).padding.top;
+    final ws = _walkers(uids);
     return SliverAppBar(
       pinned: true,
       expandedHeight: stageH,
@@ -979,7 +978,8 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
                 photo: photo,
                 colors: room.colors,
                 header: _stageHeader(people),
-                walkers: _walkers(uids),
+                walkers: ws,
+                moreCount: math.max(0, people - ws.where((x) => !x.waiting).length),
                 onTapWalker: _tapWalker,
                 topPad: top + kToolbarHeight - 4,
               ),
@@ -1565,6 +1565,12 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     'p4': _Author(name: 'ゆう', icon: null, motto: '', pets: [{'name': 'ぎん', 'type': '猫', 'imageUrl': '${_pv}pet_d.jpg'}]),
     'p5': _Author(name: 'はる', icon: null, motto: '', pets: [{'name': 'ポテト', 'type': '犬', 'imageUrl': '${_pv}pet_e.jpg'}]),
     'p6': _Author(name: 'りく', icon: null, motto: '', pets: [{'name': 'あんず', 'type': '犬', 'imageUrl': '${_pv}pet_f.jpg'}]),
+    'p7': _Author(name: 'そら', icon: null, motto: '', pets: [{'name': 'こてつ', 'type': '犬', 'imageUrl': '${_pv}pet_g.jpg'}]),
+    'p8': _Author(name: 'めい', icon: null, motto: '', pets: [{'name': 'だいふく', 'type': 'ハムスター', 'imageUrl': '${_pv}pet_h.jpg'}]),
+    'p9': _Author(name: 'けい', icon: null, motto: '', pets: [{'name': 'ぴーちゃん', 'type': '小鳥', 'imageUrl': '${_pv}pet_i.jpg'}]),
+    'p10': _Author(name: 'なな', icon: null, motto: '', pets: [{'name': 'ゆき', 'type': '猫', 'imageUrl': '${_pv}pet_j.jpg'}]),
+    'p11': _Author(name: 'たく', icon: null, motto: '', pets: [{'name': 'きなこ', 'type': '犬', 'imageUrl': '${_pv}pet_k.jpg'}]),
+    'p12': _Author(name: 'ゆい', icon: null, motto: '', pets: [{'name': 'くるみ', 'type': 'ハムスター', 'imageUrl': '${_pv}pet_l.jpg'}]),
   };
 
   late final List<_PostItem> _previewPosts = [
@@ -1574,11 +1580,13 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     _PostItem('s4', {'uid': 'p4', 'name': 'ゆう', 'text': '', 'imageUrl': '${_pv}pet_d.jpg', 'reactions': {'paw': ['a', 'b']}}),
     _PostItem('s5', {'uid': 'p5', 'name': 'はる', 'text': 'はじめて参加します！よろしくお願いします', 'reactions': <String, dynamic>{}}),
     _PostItem('s6', {'uid': 'p6', 'name': 'りく', 'text': '', 'imageUrl': '${_pv}pet_f.jpg', 'reactions': {'paw': ['a']}}),
+    _PostItem('s7', {'uid': 'p9', 'name': 'けい', 'text': 'ぴーちゃんも参加です', 'imageUrl': '${_pv}pet_i.jpg', 'reactions': {'paw': ['a', 'b']}}),
+    _PostItem('s8', {'uid': 'p8', 'name': 'めい', 'text': '', 'imageUrl': '${_pv}pet_h.jpg', 'reactions': {'paw': ['a', 'b', 'c', 'd']}}),
   ];
 
   void _initPreview() {
     _myPet = {'name': 'うちの子', 'imageUrl': '${_pv}pet_me.jpg'};
-    _doneUsers = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', for (var i = 0; i < 25; i++) 'x$i'];
+    _doneUsers = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', for (var i = 0; i < 19; i++) 'x$i'];
     _rsvpUsers = ['p1', 'p3', 'p5', 'p6'];
   }
 
@@ -1986,4 +1994,237 @@ class _PawBurst extends StatelessWidget {
       ),
     );
   }
+}
+
+// みんなの写真を、画面いっぱいで見る（12/1）
+class _PhotoViewer extends StatefulWidget {
+  const _PhotoViewer({
+    required this.photos,
+    required this.start,
+    required this.color,
+    required this.textOf,
+    required this.authorOf,
+    required this.onCheer,
+    required this.onMenu,
+    required this.safeImg,
+  });
+  final String? Function(dynamic) safeImg; // 決まった場所の写真だけ出す
+  final List<PhotoEntry> photos;
+  final int start;
+  final Color color;
+  final String Function(String id) textOf;
+  final Future<_Author?> Function(String uid) authorOf;
+  final Future<void> Function(PhotoEntry p, bool voted) onCheer;
+  final void Function(PhotoEntry p)? onMenu;
+
+  @override
+  State<_PhotoViewer> createState() => _PhotoViewerState();
+}
+
+class _PhotoViewerState extends State<_PhotoViewer> {
+  late final PageController _pc = PageController(initialPage: widget.start);
+  late int _i = widget.start;
+  final Map<String, bool> _voted = {};
+  String? _burst;
+
+  @override
+  void dispose() {
+    _pc.dispose();
+    super.dispose();
+  }
+
+  bool _isVoted(PhotoEntry p) => _voted[p.id] ?? p.voted;
+  int _paws(PhotoEntry p) => p.paws + ((_voted[p.id] ?? p.voted) == p.voted ? 0 : (p.voted ? -1 : 1));
+
+  void _cheer(PhotoEntry p, {bool onlyOn = false}) {
+    final v = _isVoted(p);
+    if (onlyOn && v) {
+      _showBurst(p);
+      return;
+    }
+    setState(() => _voted[p.id] = !v);
+    if (!v) _showBurst(p);
+    widget.onCheer(p, v);
+  }
+
+  void _showBurst(PhotoEntry p) {
+    setState(() => _burst = p.id);
+    Future.delayed(const Duration(milliseconds: 700), () {
+      if (mounted && _burst == p.id) setState(() => _burst = null);
+    });
+  }
+
+  void _go(int d) {
+    final n = _i + d;
+    if (n < 0 || n >= widget.photos.length) return;
+    _pc.animateToPage(n, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.photos[_i];
+    final pad = MediaQuery.of(context).padding;
+    final many = widget.photos.length > 1;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(children: [
+        PageView.builder(
+          controller: _pc,
+          itemCount: widget.photos.length,
+          onPageChanged: (i) => setState(() => _i = i),
+          itemBuilder: (_, i) {
+            final x = widget.photos[i];
+            return GestureDetector(
+              onDoubleTap: () => _cheer(x, onlyOn: true),
+              child: Stack(fit: StackFit.expand, children: [
+                InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 3,
+                  child: Center(
+                    child: Image(
+                      image: stageImage(x.url),
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.image_not_supported_outlined, color: Colors.white54, size: 48),
+                    ),
+                  ),
+                ),
+                if (_burst == x.id) const Center(child: _PawBurst()),
+              ]),
+            );
+          },
+        ),
+        // 上：とじる・何枚目か
+        Positioned(
+          left: 8,
+          right: 8,
+          top: pad.top + 6,
+          child: Row(children: [
+            _roundBtn(Icons.close_rounded, () => Navigator.pop(context)),
+            const Spacer(),
+            if (many)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(14)),
+                child: Text('${_i + 1} / ${widget.photos.length}',
+                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
+              ),
+            const Spacer(),
+            if (widget.onMenu != null) _roundBtn(Icons.more_horiz_rounded, () => widget.onMenu!(p)) else const SizedBox(width: 44),
+          ]),
+        ),
+        // 左右：前の写真・次の写真（パソコンでもわかるように）
+        if (many && _i > 0)
+          Positioned(left: 6, top: 0, bottom: 160, child: Center(child: _roundBtn(Icons.chevron_left_rounded, () => _go(-1)))),
+        if (many && _i < widget.photos.length - 1)
+          Positioned(right: 6, top: 0, bottom: 160, child: Center(child: _roundBtn(Icons.chevron_right_rounded, () => _go(1)))),
+        // 下：だれの子か・ひとこと・応援
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x00000000), Color(0xCC000000)],
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16, 40, 16, pad.bottom + 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                FutureBuilder<_Author?>(
+                  key: ValueKey('who_${p.id}'),
+                  future: p.name == hiddenName ? Future.value(null) : widget.authorOf(p.uid),
+                  builder: (context, s) {
+                    final a = s.data;
+                    final pet = a == null || a.pets.isEmpty ? null : a.pets.first;
+                    final img = pet == null ? null : widget.safeImg(pet['imageUrl']);
+                    final petName = ((pet?['name'] as String?) ?? '').trim();
+                    return Row(children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: widget.color,
+                          border: Border.all(color: Colors.white, width: 2),
+                          image: img == null ? null : DecorationImage(image: stageImage(img), fit: BoxFit.cover),
+                        ),
+                        child: img == null ? const Icon(Icons.pets, color: Colors.white, size: 20) : null,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(petName.isEmpty ? p.name : petName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+                          if (petName.isNotEmpty && p.name != hiddenName)
+                            Text('飼い主　${p.name}',
+                                style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 12)),
+                        ]),
+                      ),
+                    ]);
+                  },
+                ),
+                if (widget.textOf(p.id).isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(widget.textOf(p.id),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.5)),
+                ],
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    decoration: BoxDecoration(
+                      color: _isVoted(p) ? Colors.white : widget.color,
+                      borderRadius: BorderRadius.circular(26),
+                    ),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(26),
+                        onTap: () => _cheer(p),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Icon(Icons.pets, size: 20, color: _isVoted(p) ? widget.color : Colors.white),
+                          const SizedBox(width: 8),
+                          Text(_isVoted(p) ? '応援しました（${_paws(p)}）' : '応援する（${_paws(p)}）',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                                color: _isVoted(p) ? widget.color : Colors.white,
+                              )),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Center(
+                  child: Text(many ? '写真を2回たたいても応援できます　左右で次の写真' : '写真を2回たたいても応援できます',
+                      style: TextStyle(color: Colors.white.withValues(alpha: .65), fontSize: 11)),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _roundBtn(IconData icon, VoidCallback onTap) => Material(
+        color: Colors.white.withValues(alpha: .16),
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(width: 44, height: 44, child: Icon(icon, color: Colors.white, size: 26)),
+        ),
+      );
 }
