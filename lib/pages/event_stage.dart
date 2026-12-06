@@ -667,7 +667,8 @@ class _EventStageState extends State<EventStage> with SingleTickerProviderStateM
   Widget _bubble(_Sim s) {
     final cx = _cx(s);
     const maxW = 150.0;
-    final left = (cx - maxW / 2).clamp(6.0, math.max(6.0, _w - maxW - 6));
+    final double right = _w - maxW - 6 > 6 ? _w - maxW - 6 : 6.0;
+    final left = (cx - maxW / 2).clamp(6.0, right);
     final fade = (s.bubbleT / .3).clamp(0.0, 1.0);
     return Positioned(
       left: left,
