@@ -317,6 +317,23 @@ OnlineEvent? sampleEventOfKind(String kind, DateTime now) {
   return null;
 }
 
+// 前回の同じイベント（前の週の同じ会。お祭りは去年）
+OnlineEvent? previousEventOf(OnlineEvent ev) {
+  if (ev.kind == 'fes') {
+    final parts = ev.span.split('-');
+    final year = int.tryParse(parts.last);
+    if (year == null) return null;
+    for (final f in hirobaFestivals) {
+      if (f.id == parts.first) return _festivalEvent(f, year - 1);
+    }
+    return null;
+  }
+  for (final e in _weekEvents(mondayOf(ev.start).subtract(const Duration(days: 7)))) {
+    if (e.kind == ev.kind && e.title == ev.title) return e;
+  }
+  return null;
+}
+
 // いま開いているイベント（お祭りがいちばん上）
 List<OnlineEvent> liveOnlineEvents(DateTime now) {
   final list = <OnlineEvent>[];

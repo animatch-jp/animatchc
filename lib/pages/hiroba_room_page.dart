@@ -60,6 +60,7 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     _Appear.shown.removeWhere((k) => k.startsWith('hero_') || k.startsWith('face_'));
     if (widget.preview) {
       _initPreview();
+      _startDemo();
       return;
     }
     _loadName();
@@ -80,6 +81,9 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
   void dispose() {
     _slowTimer?.cancel();
     _evtSub?.cancel();
+    _demoTimer?.cancel();
+    _countTimer?.cancel();
+    _stage.dispose();
     _ctrl.dispose();
     _focus.dispose();
     super.dispose();
@@ -413,6 +417,132 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     }, onError: (e) => debugPrint('イベントの記録の読みこみエラー: $e'));
     _loadCounts();
     _loadMyPet();
+    _loadLast();
+    // チャレンジは、ほかの人の「やった！」がときどき写真の上で起きるように、1分ごとに数えなおす
+    if (room.id == 'challenge') {
+      _countTimer = Timer.periodic(const Duration(seconds: 60), (_) => _loadCounts());
+    }
+  }
+
+  // ---------- 12/2 社長「見てる側も面白い要素・何か起こる」：写真の上で起こすこと ----------
+
+  final _stage = StageController();
+  Timer? _demoTimer;
+  Timer? _countTimer;
+  final _rnd = math.Random();
+  final Set<String> _seenPosts = {};
+  bool _seenReady = false;
+  bool _doneReady = false;
+  bool _goalFw = false;
+  List<String> _walkerIds = const [];
+  final Set<String> _previewDays = {};
+  LastTimeInfo? _last;
+
+  bool get _night {
+    final h = DateTime.now().hour;
+    return h >= 18 || h < 5;
+  }
+
+  // 新しく来た投稿を、写真の上でも見せる（写真→フラッシュ、ひとこと→その子のふきだし、お祭り→花火）
+  void _noticeNew(List<_PostItem> posts) {
+    if (!_seenReady) {
+      _seenPosts.addAll(posts.map((p) => p.id));
+      _seenReady = true;
+      return;
+    }
+    final fresh = posts.where((p) => !_seenPosts.contains(p.id)).toList();
+    if (fresh.isEmpty) return;
+    _seenPosts.addAll(fresh.map((p) => p.id));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (final p in fresh.take(3)) {
+        final u = p.d['uid'];
+        final hidden = p.d['name'] == hiddenName;
+        final String? id = (u == 'me' || (u is String && u == _me)) ? 'me' : (hidden || u is! String ? null : u);
+        if (_okSrc(p.d['imageUrl']) != null) {
+          _stage.flash();
+          if (id != null) _stage.cheer(id, text: 'パシャ！');
+        } else {
+          final t = ((p.d['text'] as String?) ?? '').trim();
+          if (id != null && t.isNotEmpty) _stage.say(id, t);
+        }
+        if (_isFes) _stage.fireworks(count: 1);
+      }
+    });
+  }
+
+  // テスト用のページ：ほかの人が動いているように、ときどき起こす
+  void _startDemo() {
+    const talk = ['うちもそうです', 'わかります！', 'それ気になってました', 'はじめて知りました', 'こんばんは〜'];
+    const wish = ['ずっと元気でいてね', 'いっぱいお散歩できますように', '来年もいっしょに'];
+    _demoTimer = Timer.periodic(const Duration(seconds: 7), (_) {
+      if (!mounted) return;
+      final ids = _walkerIds.where((x) => x != 'me').toList();
+      if (ids.isEmpty) return;
+      final id = ids[_rnd.nextInt(ids.length)];
+      if (room.id == 'challenge') {
+        _stage.cheer(id);
+      } else if (room.id == 'photo') {
+        _stage.flash();
+        _stage.cheer(id, text: 'パシャ！');
+      } else if (room.id == 'talk') {
+        _stage.say(id, talk[_rnd.nextInt(talk.length)]);
+      } else {
+        _stage.fireworks(count: 2);
+        _stage.say(id, wish[_rnd.nextInt(wish.length)]);
+      }
+    });
+  }
+
+  // 前回の同じイベントの結果（知人のメモ「イベントでも実績や目標が必要」）
+  Future<void> _loadLast() async {
+    final ev = _ev;
+    if (ev == null) return;
+    final prev = previousEventOf(ev);
+    if (prev == null) {
+      if (mounted) setState(() => _last = const LastTimeInfo(label: '前回', first: true));
+      return;
+    }
+    final label = prev.kind == 'fes' ? '前回（${prev.start.year}年）' : '前回（${prev.start.month}/${prev.start.day}）';
+    try {
+      final q = await FirebaseFirestore.instance
+          .collection('hiroba')
+          .doc(prev.roomId)
+          .collection('hirobaPosts')
+          .where('span', isEqualTo: prev.span)
+          .limit(300)
+          .get();
+      final uids = <String>{};
+      final photos = <(String, int)>[];
+      for (final d in q.docs) {
+        final m = d.data();
+        final u = m['uid'];
+        if (u is String) uids.add(u);
+        final url = _okImg(m['imageUrl']);
+        if (url != null) {
+          final paws = (((m['reactions'] as Map?)?['paw'] as List?) ?? const []).length;
+          photos.add((url, paws));
+        }
+      }
+      photos.sort((a, b) => b.$2.compareTo(a.$2));
+      int? done;
+      if (prev.kind == 'challenge') {
+        done = (await evtUsers('done', prev.span.replaceAll(RegExp(r'[^A-Za-z0-9_]'), '_'))).length;
+      }
+      if (!mounted) return;
+      setState(() => _last = LastTimeInfo(
+            label: label,
+            people: uids.length,
+            posts: q.docs.length,
+            photos: prev.kind == 'photo' ? photos.where((p) => p.$2 > 0).take(3).map((p) => p.$1).toList() : const [],
+            doneCount: done,
+            goal: prev.kind == 'challenge' ? (prev.goal ?? 100) : null,
+            first: q.docs.isEmpty && (done ?? 0) == 0,
+          ));
+    } catch (e) {
+      debugPrint('前回の結果を読みこめませんでした: $e');
+      if (mounted) setState(() => _last = LastTimeInfo(label: label, first: true));
+    }
   }
 
   Future<void> _loadMyPet() async {
@@ -429,33 +559,69 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
   Future<void> _loadCounts() async {
     if (room.id == 'challenge') {
       final u = await evtUsers('done', _key);
-      if (mounted) setState(() => _doneUsers = u);
+      if (!mounted) return;
+      final fresh = _doneReady ? u.where((x) => !_doneUsers.contains(x) && x != _me).toList() : const <String>[];
+      setState(() => _doneUsers = u);
+      _doneReady = true;
+      for (final x in fresh.take(3)) {
+        _stage.cheer(x);
+      }
+      final goal = _ev?.goal ?? 100;
+      if (!_goalFw && u.length >= goal) {
+        _goalFw = true;
+        _stage.fireworks(count: 4);
+        // 目標に届いたら、参加した人みんなにバッジ
+        final me = _me;
+        if (me != null && u.contains(me)) {
+          evtSet(['badges', 'goal_$_key'], {'name': 'みんなで$goal匹たっせい', 'emoji': '🎆', 'at': FieldValue.serverTimestamp()});
+        }
+      }
     } else if (room.id == 'talk') {
       final u = await evtUsers('rsvp', _key);
       if (mounted) setState(() => _rsvpUsers = u);
     }
   }
 
+  Set<String> get _myDays {
+    final l = evtMap(_evt, 'days')[_key];
+    return {if (l is List) ...l.whereType<String>(), ..._previewDays};
+  }
+
+  bool get _doneToday => _myDays.contains(dayKey(DateTime.now()));
+
+  // 12/2 案「続けた日のカレンダー」：毎日押せる。みんなの合計に入るのは1回目だけ
   Future<void> _doDone() async {
+    final today = dayKey(DateTime.now());
+    final first = !_doneUsers.contains(widget.preview ? 'me' : _me);
     if (widget.preview) {
       setState(() {
         _previewJoined = true;
-        _doneUsers = [..._doneUsers, 'me'];
+        _previewDays.add(today);
+        if (first) _doneUsers = [..._doneUsers, 'me'];
       });
-      showHappyBurst(context, message: 'やりました！', sub: 'みんなの合計に入りました。うちの子も公園を歩きます', emoji: '🎉', color: room.colors.last);
-      return;
+    } else {
+      final me = _me;
+      if (me == null) return;
+      setState(() {
+        _doneUsers = [..._doneUsers.where((u) => u != me), me];
+        _previewDays.add(today); // 画面だけ先に
+        _justJoined = true;
+      });
+      await evtSet(['done', _key], true);
+      await evtSet(['days', _key], FieldValue.arrayUnion([today]));
+      await evtJoin(room);
+      if (!mounted) return;
     }
-    final me = _me;
-    if (me == null) return;
-    setState(() {
-      _doneUsers = [..._doneUsers.where((u) => u != me), me];
-      _justJoined = true;
+    // うちの子が歩き出してから、跳ぶ
+    Future.delayed(const Duration(milliseconds: 700), () {
+      if (mounted) _stage.cheer('me');
     });
-    await evtSet(['done', _key], true);
-    await evtJoin(room);
-    if (!mounted) return;
-    showHappyBurst(context, message: 'やりました！', sub: 'みんなの合計に入りました。うちの子も公園を歩きます', emoji: '🎉', color: room.colors.last);
-    _loadCounts();
+    showHappyBurst(context,
+        message: 'やりました！',
+        sub: first ? 'みんなの合計に入りました。うちの子も写真の中を歩きます' : '足あとのスタンプが1つ増えました',
+        emoji: '🎉',
+        color: room.colors.last);
+    if (!widget.preview) _loadCounts();
   }
 
   Future<void> _toggleRsvp(bool now) async {
@@ -525,27 +691,78 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     final ev = _ev;
     final c = room.colors.last;
     final out = <Widget>[];
+    final now = DateTime.now();
+    final people = docs.map((d) => d.d['uid']).whereType<String>().toSet();
     if (room.id == 'challenge' && ev != null) {
-      out.add(GoalBar(count: _doneUsers.length, goal: ev.goal ?? 100, color: c, label: 'みんなで${ev.goal ?? 100}匹まで'));
-      out.add(Padding(padding: const EdgeInsets.only(top: 10), child: _facesRow(_doneUsers)));
+      final goal = ev.goal ?? 100;
+      final n = _doneUsers.length;
+      out.add(GoalLastCard(
+        goalText: 'みんなで$goal匹が「やった！」',
+        goalNow: n >= goal ? 'いま$n匹。目標たっせい！' : 'いま$n匹。あと${goal - n}匹',
+        progress: n / goal,
+        info: _last,
+        color: c,
+        faces: _facesRow(_doneUsers),
+      ));
+      final days = <DateTime>[
+        for (var d = DateTime(ev.start.year, ev.start.month, ev.start.day); d.isBefore(ev.end); d = d.add(const Duration(days: 1))) d,
+      ];
+      out.add(StreakDays(days: days, done: _myDays, color: c));
     }
     if (room.id == 'talk' && ev != null) {
+      final ended = room.closesAt != null && !now.isBefore(room.closesAt!);
+      if (ended) {
+        final texts = docs.where((d) => ((d.d['text'] as String?) ?? '').trim().isNotEmpty).toList();
+        int score(_PostItem p) =>
+            ((p.d['reactions'] as Map?) ?? const {}).values.fold<int>(0, (a, v) => a + (v is List ? v.length : 0));
+        texts.sort((a, b) => score(b).compareTo(score(a)));
+        final best = texts.isNotEmpty && score(texts.first) > 0 ? texts.first : null;
+        out.add(TalkSummaryCard(
+          people: people.length,
+          posts: docs.length,
+          best: best == null ? null : (best.d['text'] as String).trim(),
+          bestName: best == null ? '' : '${(best.d['name'] as String?) ?? ''}さん',
+          color: c,
+        ));
+      }
       final rsvped = evtMap(_evt, 'rsvp')[_key] == true;
-      out.add(TalkBoard(
-        start: ev.start,
-        end: ev.end,
-        theme: ev.theme,
-        rsvpCount: _rsvpUsers.length,
-        rsvped: rsvped || (widget.preview && _previewJoined),
-        onRsvp: null,
-        showButton: false,
-        onTopic: (t) => _openComposer(text: t),
+      if (!ended) {
+        out.add(TalkBoard(
+          start: ev.start,
+          end: ev.end,
+          theme: ev.theme,
+          rsvpCount: _rsvpUsers.length,
+          rsvped: rsvped || (widget.preview && _previewJoined),
+          onRsvp: null,
+          showButton: false,
+          onTopic: (t) => _openComposer(text: t),
+          color: c,
+          faces: _facesRow(_rsvpUsers),
+        ));
+      }
+      final before = now.isBefore(ev.start);
+      out.add(GoalLastCard(
+        goalText: '10人でおしゃべり',
+        goalNow: before ? '参加予定 ${_rsvpUsers.length}人' : 'いま${people.length}人',
+        progress: (before ? _rsvpUsers.length : people.length) / 10,
+        info: _last,
         color: c,
-        faces: _facesRow(_rsvpUsers),
       ));
     }
     if (_isFes && ev != null) {
-      out.add(GoalBar(count: docs.length, goal: ev.goal ?? 100, color: c, label: 'みんなで${ev.goal ?? 100}こ集めよう'));
+      final goal = ev.goal ?? 100;
+      out.add(GoalLastCard(
+        goalText: 'みんなで$goalこ集める',
+        goalNow: docs.length >= goal ? 'いま${docs.length}こ。目標たっせい！' : 'いま${docs.length}こ。あと${goal - docs.length}こ',
+        progress: docs.length / goal,
+        info: _last,
+        color: c,
+      ));
+      out.add(LanternBoard(
+        wishes: _wishes(docs),
+        color: c,
+        onWrite: _isOpen ? () => _openComposer(text: _wishHead) : null,
+      ));
       out.add(OmikujiCard(
         drawnToday: _evt['omikuji'] == dayKey(DateTime.now()),
         onDrawn: () {
@@ -559,10 +776,59 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
       out.add(RallyCard(have: rally is List ? rally.whereType<String>().toSet() : <String>{}, color: c));
     }
     if (room.id == 'photo') {
-      final top = _photoEntries(docs).where((p) => p.paws > 0).toList()..sort((a, b) => b.paws.compareTo(a.paws));
+      final all = _photoEntries(docs);
+      final ended = ev != null && !now.isBefore(ev.end);
+      final pick = _todayPhoto(all, ended);
+      if (pick != null) {
+        final who = pick.name.isEmpty ? '名無し' : pick.name;
+        out.add(TodayPhotoCard(
+          entry: pick,
+          title: ended ? '優勝' : 'きょうの1枚',
+          sub: ended ? '$whoさんの写真' : '$whoさん・いちばん応援が多い写真',
+          color: c,
+          onOpen: _openPhoto,
+        ));
+      }
+      final top = all.where((p) => p.paws > 0).toList()..sort((a, b) => b.paws.compareTo(a.paws));
       if (top.isNotEmpty) out.add(PhotoPodium(top: top.take(3).toList(), color: c, onOpen: _openPhoto));
+      out.add(GoalLastCard(
+        goalText: 'みんなで写真を30枚',
+        goalNow: all.length >= 30 ? 'いま${all.length}枚。目標たっせい！' : 'いま${all.length}枚。あと${30 - all.length}枚',
+        progress: all.length / 30,
+        info: _last,
+        color: c,
+      ));
     }
     return out;
+  }
+
+  static const _wishHead = 'ねがいごと：';
+
+  // ねがいごと：「ねがいごと：」で始まるひとこと（見本のページは見本の文）
+  List<String> _wishes(List<_PostItem> docs) {
+    final out = <String>[
+      for (final d in docs)
+        if (((d.d['text'] as String?) ?? '').startsWith(_wishHead) && d.d['text'].toString().length > _wishHead.length)
+          (d.d['text'] as String).substring(_wishHead.length).trim(),
+    ];
+    if (widget.preview && out.length < 4) {
+      out.addAll(const ['ずっと元気でいてね', '来年もいっしょに', 'おやつが毎日もらえますように', '病院がこわくなくなりますように', 'みんなの子が健康でいられますように', 'ねこじゃらしが上手になりますように']);
+    }
+    return out;
+  }
+
+  // 写真大会：きょう出た写真でいちばん応援が多い1枚（終わったあとは優勝の1枚）
+  PhotoEntry? _todayPhoto(List<PhotoEntry> all, bool ended) {
+    if (all.isEmpty) return null;
+    final today = dayKey(DateTime.now());
+    final list = ended
+        ? all
+        : all.where((p) {
+            final t = _postById[p.id]?['createdAt'];
+            return t is Timestamp ? dayKey(t.toDate()) == today : widget.preview;
+          }).toList();
+    if (list.isEmpty) return null;
+    return list.reduce((a, b) => b.paws > a.paws ? b : a);
   }
 
   // 記念写真・バッジ
@@ -866,6 +1132,7 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
       everyone.add(u);
       if (u != me && !uids.contains(u)) uids.add(u);
     }
+    if (!loading && !error) _noticeNew(posts);
     final photos = _photoEntries(posts);
     _shownPhotos = photos;
     final texts = posts.where((p) => _okSrc(p.d['imageUrl']) == null).toList();
@@ -981,6 +1248,8 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
                 walkers: ws,
                 moreCount: math.max(0, people - ws.where((x) => !x.waiting).length),
                 onTapWalker: _tapWalker,
+                controller: _stage,
+                autoFireworks: _isFes && (_night || widget.preview),
                 topPad: top + kToolbarHeight - 4,
               ),
             ),
@@ -1083,6 +1352,7 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
         ),
       );
     }
+    _walkerIds = out.where((x) => !x.waiting).map((x) => x.id).toList();
     return out;
   }
 
@@ -1275,8 +1545,8 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     var soft = false;
     var chat = _isOpen;
     if (room.id == 'challenge') {
-      final done = evtMap(_evt, 'done')[_key] == true || (widget.preview && _previewJoined);
-      label = done ? 'やりました！ ありがとう' : 'やった！';
+      final done = _doneToday;
+      label = done ? 'きょうはやりました！ また明日' : 'やった！';
       icon = done ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded;
       onTap = done ? null : _doDone;
       soft = done;
@@ -1588,6 +1858,16 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     _myPet = {'name': 'うちの子', 'imageUrl': '${_pv}pet_me.jpg'};
     _doneUsers = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', for (var i = 0; i < 19; i++) 'x$i'];
     _rsvpUsers = ['p1', 'p3', 'p5', 'p6'];
+    // 前回の結果の見本
+    final ev = _ev;
+    final prev = ev == null ? null : previousEventOf(ev);
+    final label = prev == null ? '前回' : '前回（${prev.start.month}/${prev.start.day}）';
+    _last = switch (room.id) {
+      'challenge' => LastTimeInfo(label: label, people: 64, posts: 41, doneCount: 87, goal: 100),
+      'photo' => LastTimeInfo(label: label, people: 21, posts: 32, photos: ['${_pv}pet_j.jpg', '${_pv}pet_k.jpg', '${_pv}pet_l.jpg']),
+      'talk' => LastTimeInfo(label: label, people: 12, posts: 58),
+      _ => LastTimeInfo(label: label, first: true),
+    };
   }
 
   String _time(dynamic ts) {

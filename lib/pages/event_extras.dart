@@ -127,8 +127,9 @@ Future<List<String>> evtUsers(String name, String key, {int limit = 200}) async 
 // ============================================================
 
 class _Board extends StatelessWidget {
-  const _Board({required this.title, required this.emoji, required this.color, required this.child});
+  const _Board({required this.title, this.emoji = '', this.icon, required this.color, required this.child});
   final String title, emoji;
+  final IconData? icon;
   final Color color;
   final Widget child;
 
@@ -146,7 +147,10 @@ class _Board extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text(emoji, style: const TextStyle(fontSize: 20)),
+          if (icon != null)
+            Icon(icon, size: 21, color: color)
+          else
+            Text(emoji, style: const TextStyle(fontSize: 20)),
           const SizedBox(width: 6),
           Expanded(child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _ink))),
         ]),
@@ -1220,4 +1224,455 @@ class PetOwnerName extends StatelessWidget {
       },
     );
   }
+}
+
+// ============================================================
+// 12/2 社長「イベントごとの中身ももっと個性を持った作りに」＋知人のメモ「イベントにも目標と前回の結果」
+// ============================================================
+
+// ---------- どのイベントも：今回の目標と、前回の結果 ----------
+
+class LastTimeInfo {
+  const LastTimeInfo({
+    required this.label,
+    this.people = 0,
+    this.posts = 0,
+    this.photos = const [],
+    this.doneCount,
+    this.goal,
+    this.first = false,
+  });
+  final String label; // 「前回（11/24の週）」など
+  final int people, posts;
+  final List<String> photos; // 前回の上位の写真（多くて3）
+  final int? doneCount, goal; // チャレンジ：何匹がやったか
+  final bool first; // 前回がない（はじめての開催）
+}
+
+class GoalLastCard extends StatelessWidget {
+  const GoalLastCard({
+    super.key,
+    required this.goalText,
+    required this.goalNow,
+    required this.info,
+    required this.color,
+    this.progress,
+    this.faces,
+  });
+  final String goalText; // 今回の目標
+  final String goalNow; // いまどこまで
+  final LastTimeInfo? info;
+  final Color color;
+  final double? progress; // 0〜1
+  final Widget? faces; // 参加した子の顔
+
+  @override
+  Widget build(BuildContext context) {
+    final i = info;
+    final lines = <String>[];
+    if (i != null && !i.first) {
+      if (i.doneCount != null && i.goal != null) {
+        lines.add('目標${i.goal}匹のうち、${i.doneCount}匹がやりました${i.doneCount! >= i.goal! ? '（達成！）' : ''}');
+      }
+      if (i.people > 0) lines.add('${i.people}人が参加');
+      if (i.posts > 0) lines.add('写真とひとことが${i.posts}こ');
+      if (lines.isEmpty) lines.add('参加した人はいませんでした');
+    }
+    return _Board(
+      title: '今回の目標',
+      icon: Icons.flag_rounded,
+      color: color,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(goalText, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: _ink)),
+        const SizedBox(height: 2),
+        Text(goalNow, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: color)),
+        if (progress != null) ...[
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: progress!.clamp(0.0, 1.0)),
+              duration: const Duration(milliseconds: 1000),
+              curve: Curves.easeOutCubic,
+              builder: (_, v, __) => LinearProgressIndicator(
+                value: v,
+                minHeight: 14,
+                color: color,
+                backgroundColor: color.withValues(alpha: .15),
+              ),
+            ),
+          ),
+        ],
+        if (faces != null) ...[const SizedBox(height: 10), faces!],
+        const SizedBox(height: 12),
+        Container(height: 1, color: color.withValues(alpha: .18)),
+        const SizedBox(height: 10),
+        Row(children: [
+          Icon(Icons.history_rounded, size: 18, color: Colors.grey[600]),
+          const SizedBox(width: 6),
+          Text(i == null ? '前回の結果' : (i.first ? '前回の結果' : '${i.label}の結果'),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.grey[700])),
+        ]),
+        const SizedBox(height: 6),
+        if (i == null)
+          Text('読みこんでいます…', style: TextStyle(fontSize: 13, color: Colors.grey[600]))
+        else if (i.first)
+          const Text('まだ前回の記録はありません。今回がはじめての記録になります', style: TextStyle(fontSize: 14, color: _ink))
+        else ...[
+          for (final l in lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Text('・$l', style: const TextStyle(fontSize: 14, color: _ink, height: 1.4)),
+            ),
+          if (i.photos.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Row(children: [
+              for (var k = 0; k < i.photos.length; k++)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Stack(clipBehavior: Clip.none, children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image(image: stageImage(i.photos[k]), width: 72, height: 72, fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(width: 72, height: 72, color: color.withValues(alpha: .15))),
+                    ),
+                    Positioned(
+                      left: -4,
+                      top: -4,
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: k == 0 ? const Color(0xFFE8A93B) : const Color(0xFF8C7B6B),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: Text('${k + 1}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+                      ),
+                    ),
+                  ]),
+                ),
+            ]),
+            const SizedBox(height: 2),
+            Text('前回の上位の写真', style: TextStyle(fontSize: 11, color: Colors.grey[600])),
+          ],
+        ],
+      ]),
+    );
+  }
+}
+
+// ---------- チャレンジ：続けた日のカレンダー ----------
+
+class StreakDays extends StatelessWidget {
+  const StreakDays({super.key, required this.days, required this.done, required this.color});
+  final List<DateTime> days; // チャレンジの日（月〜木）
+  final Set<String> done; // やった日（dayKey）
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = dayKey(DateTime.now());
+    final n = days.where((d) => done.contains(dayKey(d))).length;
+    return _Board(
+      title: 'うちの子の、続けた日',
+      icon: Icons.calendar_month_rounded,
+      color: color,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          for (final d in days)
+            Expanded(
+              child: Column(children: [
+                Text('${d.month}/${d.day}（${weekdayJa[d.weekday - 1]}）',
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: dayKey(d) == today ? color : Colors.grey[600])),
+                const SizedBox(height: 6),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: done.contains(dayKey(d)) ? color : color.withValues(alpha: .08),
+                    border: Border.all(
+                      color: dayKey(d) == today ? color : color.withValues(alpha: .25),
+                      width: dayKey(d) == today ? 2.5 : 1.5,
+                    ),
+                  ),
+                  child: Icon(Icons.pets,
+                      size: 22, color: done.contains(dayKey(d)) ? Colors.white : color.withValues(alpha: .25)),
+                ),
+              ]),
+            ),
+        ]),
+        const SizedBox(height: 10),
+        Text(n == 0 ? '毎日「やった！」を押すと、足あとのスタンプがたまります' : '$n日やりました。毎日押すと、スタンプがたまります',
+            style: const TextStyle(fontSize: 13, color: _ink)),
+      ]),
+    );
+  }
+}
+
+// ---------- 写真大会：きょうの1枚・優勝 ----------
+
+class TodayPhotoCard extends StatelessWidget {
+  const TodayPhotoCard({super.key, required this.entry, required this.title, required this.sub, required this.color, required this.onOpen});
+  final PhotoEntry entry;
+  final String title, sub;
+  final Color color;
+  final void Function(PhotoEntry) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: GestureDetector(
+        onTap: () => onOpen(entry),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Stack(fit: StackFit.expand, children: [
+              Image(image: stageImage(entry.url), fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => ColoredBox(color: color.withValues(alpha: .2))),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [.55, 1],
+                    colors: [Color(0x00000000), Color(0xA0000000)],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 12,
+                top: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.photo_camera_rounded, size: 16, color: color),
+                    const SizedBox(width: 5),
+                    Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: _ink)),
+                  ]),
+                ),
+              ),
+              Positioned(
+                left: 14,
+                right: 14,
+                bottom: 12,
+                child: Row(children: [
+                  Expanded(
+                    child: Text(sub,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
+                  ),
+                  const Icon(Icons.pets, size: 16, color: Colors.white),
+                  const SizedBox(width: 4),
+                  Text('${entry.paws}', style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------- 話しあい会：きょうのまとめ（終わったあと） ----------
+
+class TalkSummaryCard extends StatelessWidget {
+  const TalkSummaryCard({super.key, required this.people, required this.posts, required this.best, required this.bestName, required this.color});
+  final int people, posts;
+  final String? best; // いちばんスタンプが多かったひとこと
+  final String bestName;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Board(
+      title: 'きょうのまとめ',
+      icon: Icons.summarize_rounded,
+      color: color,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          _num('$people', '人が参加'),
+          const SizedBox(width: 18),
+          _num('$posts', 'このひとこと'),
+        ]),
+        if (best != null) ...[
+          const SizedBox(height: 12),
+          Text('いちばん共感が集まったひとこと', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.grey[700])),
+          const SizedBox(height: 6),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: color.withValues(alpha: .08), borderRadius: BorderRadius.circular(14)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(best!, style: const TextStyle(fontSize: 15, color: _ink, height: 1.45)),
+              const SizedBox(height: 4),
+              Text(bestName, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+            ]),
+          ),
+        ],
+        const SizedBox(height: 10),
+        Text('おつかれさまでした。次の会も、見るだけでも大丈夫です', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+      ]),
+    );
+  }
+
+  Widget _num(String n, String label) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Text(n, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: color, height: 1)),
+        const SizedBox(width: 3),
+        Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _ink)),
+      ]);
+}
+
+// ---------- お祭り：ねがいごとのちょうちん ----------
+
+class LanternBoard extends StatelessWidget {
+  const LanternBoard({super.key, required this.wishes, required this.color, required this.onWrite});
+  final List<String> wishes;
+  final Color color;
+  final VoidCallback? onWrite;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Board(
+      title: 'ねがいごとのちょうちん',
+      icon: Icons.light_rounded,
+      color: color,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(wishes.isEmpty ? 'まだ1つもありません。うちの子のねがいごとを、ちょうちんに書いてみませんか' : 'みんなのねがいごと（${wishes.length}こ）',
+            style: const TextStyle(fontSize: 13, color: _ink)),
+        const SizedBox(height: 12),
+        if (wishes.isNotEmpty)
+          LayoutBuilder(builder: (context, c) {
+            final per = math.max(2, (c.maxWidth / 104).floor());
+            final w = (c.maxWidth - (per - 1) * 8) / per;
+            return Wrap(spacing: 8, runSpacing: 10, children: [
+              for (var i = 0; i < math.min(wishes.length, 12); i++) _Lantern(text: wishes[i], width: w, seed: i),
+            ]);
+          }),
+        const SizedBox(height: 12),
+        if (onWrite != null) _bigButton('ねがいごとを書く', color, onWrite, icon: Icons.edit_rounded, outlined: true),
+      ]),
+    );
+  }
+}
+
+class _Lantern extends StatefulWidget {
+  const _Lantern({required this.text, required this.width, required this.seed});
+  final String text;
+  final double width;
+  final int seed;
+
+  @override
+  State<_Lantern> createState() => _LanternState();
+}
+
+class _LanternState extends State<_Lantern> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: Duration(milliseconds: 2600 + widget.seed * 170));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final h = widget.width * 1.25;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, child) => Transform.rotate(
+        alignment: Alignment.topCenter,
+        angle: (Curves.easeInOutSine.transform(_c.value) - .5) * .06,
+        child: child,
+      ),
+      child: SizedBox(
+        width: widget.width,
+        height: h,
+        child: CustomPaint(
+          painter: _LanternPainter(),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(widget.width * .2, h * .3, widget.width * .2, h * .2),
+            child: Center(
+              child: Text(widget.text,
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 11, height: 1.3, fontWeight: FontWeight.w900, color: Color(0xFF4A1C12))),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LanternPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    final cx = s.width / 2;
+    // つるすひも
+    canvas.drawLine(Offset(cx, 0), Offset(cx, s.height * .1), Paint()
+      ..color = const Color(0xFF5B4636)
+      ..strokeWidth = 1.5);
+    final body = Rect.fromLTRB(s.width * .06, s.height * .16, s.width * .94, s.height * .9);
+    // ふわっと光る
+    canvas.drawOval(body.inflate(6), Paint()
+      ..color = const Color(0x55FFB347)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
+    canvas.drawOval(
+      body,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(0, -.2),
+          radius: .75,
+          colors: [Color(0xFFFFF1C9), Color(0xFFFFB25C), Color(0xFFE2572B)],
+          stops: [0, .55, 1],
+        ).createShader(body),
+    );
+    // 骨（横の線）
+    final rib = Paint()
+      ..color = const Color(0x33A33A16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    canvas.save();
+    canvas.clipPath(Path()..addOval(body));
+    for (var i = 1; i < 7; i++) {
+      final y = body.top + body.height * i / 7;
+      canvas.drawLine(Offset(body.left, y), Offset(body.right, y), rib);
+    }
+    canvas.restore();
+    // 上と下のふた
+    final cap = Paint()..color = const Color(0xFF3A2A20);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, body.top + 2), width: s.width * .5, height: s.height * .07), const Radius.circular(3)),
+        cap);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, body.bottom - 2), width: s.width * .5, height: s.height * .07), const Radius.circular(3)),
+        cap);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
