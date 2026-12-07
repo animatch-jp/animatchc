@@ -614,9 +614,11 @@ class _EventStageState extends State<EventStage> with SingleTickerProviderStateM
             ),
           ),
         if (widget.showTreat && !_still && _sims.isNotEmpty)
+          // 自分の子が右下で待っているときは、左下（「ほか◯匹」の上）に置いて重ならないように
           Positioned(
-            right: waiting.isEmpty ? 14 : 86,
-            bottom: 14,
+            right: waiting.isEmpty ? 14 : null,
+            left: waiting.isEmpty ? null : 14,
+            bottom: waiting.isEmpty || hidden <= 0 ? 14 : 50,
             child: _TreatButton(busy: t != null, onTap: _dropTreat),
           ),
         for (final x in waiting)
