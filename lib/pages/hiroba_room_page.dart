@@ -16,6 +16,7 @@ import '../services/content_filter.dart';
 import '../widgets/motion.dart';
 import 'event_extras.dart';
 import 'event_stage.dart';
+import 'event_talk_page.dart';
 import 'hiroba_data.dart';
 import 'report_page.dart';
 
@@ -693,6 +694,7 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     final out = <Widget>[];
     final now = DateTime.now();
     final people = docs.map((d) => d.d['uid']).whereType<String>().toSet();
+    if (ev != null) out.add(JoinPerksCard(joined: _joined, color: c, onTalk: _openTalk));
     if (room.id == 'challenge' && ev != null) {
       final goal = ev.goal ?? 100;
       final n = _doneUsers.length;
@@ -803,6 +805,15 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
   }
 
   static const _wishHead = 'ねがいごと：';
+
+  void _openTalk() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EventTalkPage(room: room, eventKey: _key, title: room.name, preview: widget.preview),
+      ),
+    );
+  }
 
   // ねがいごと：「ねがいごと：」で始まるひとこと（見本のページは見本の文）
   List<String> _wishes(List<_PostItem> docs) {
@@ -1250,6 +1261,8 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
                 onTapWalker: _tapWalker,
                 controller: _stage,
                 autoFireworks: _isFes && (_night || widget.preview),
+                canTreat: _joined,
+                onTreatLocked: () => _snack('参加すると、おやつを投げられます'),
                 topPad: top + kToolbarHeight - 4,
               ),
             ),

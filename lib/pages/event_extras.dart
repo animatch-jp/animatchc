@@ -1676,3 +1676,52 @@ class _LanternPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+// ---------- 参加するといいこと（12/7 社長「参加してるから何かある、が少ない」） ----------
+
+class JoinPerksCard extends StatelessWidget {
+  const JoinPerksCard({super.key, required this.joined, required this.color, required this.onTalk});
+  final bool joined;
+  final Color color;
+  final VoidCallback onTalk;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget row(IconData i, String t) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(10)),
+              child: Icon(i, size: 19, color: color),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(t, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _ink))),
+          ]),
+        );
+    if (joined) {
+      return _Board(
+        title: '参加しています',
+        icon: Icons.check_circle_rounded,
+        color: color,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('参加した人だけのチャットで、ほかの飼い主さんと話せます', style: TextStyle(fontSize: 14, color: _ink, height: 1.4)),
+          const SizedBox(height: 12),
+          _bigButton('参加した人のチャットを開く', color, onTalk, icon: Icons.forum_rounded),
+        ]),
+      );
+    }
+    return _Board(
+      title: '参加するとできること',
+      icon: Icons.card_giftcard_rounded,
+      color: color,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        row(Icons.pets, 'うちの子が、上の写真の中を歩きます'),
+        row(Icons.cookie_rounded, '「おやつ」を投げて、みんなの子を集められます'),
+        row(Icons.forum_rounded, '参加した人だけのチャットで話せます'),
+        Text('下のボタンから参加できます', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+      ]),
+    );
+  }
+}

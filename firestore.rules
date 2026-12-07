@@ -386,7 +386,12 @@ service cloud.firestore {
     match /reviews/{userId}/received/{reviewerId} {
       allow read, write: if false;
     }
-    function eventOk(d) {
+    // イベントの部屋で参加しているか（参加した人だけのチャット）
+    function joinedEvent(key) {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data
+        .get('evt', {}).get('joined', {}).get(key, null) != null;
+    }
+        function eventOk(d) {
       return strMax(d, 'title', 30) && strMax(d, 'description', 300) && strMax(d, 'location', 50)
         && strMax(d, 'category', 30) && strMax(d, 'organizerName', 30) && strMax(d, 'imageUrl', 500)
         && strMax(d, 'animal', 20)
@@ -425,6 +430,22 @@ service cloud.firestore {
         allow update: if request.auth != null
           && notBlockedBy(resource.data.get('uid', ''))
           && reactionsOk();
+        allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
+      }
+      // ── 参加した人だけのチャット（2026-12-08）：イベントの部屋で「参加」した人だけが読めて送れる ──
+      // 参加の印は users/{uid}.evt.joined.{イベントのキー}（イベントの部屋で参加したときに自分で付く）
+      // 送れるのは、自分のプロフィールの名前で、1〜200文字。時刻は偽れない。ほかの人のメッセージは変えられない
+      match /evchat/{eventKey}/msgs/{msgId} {
+        allow read: if request.auth != null && (joinedEvent(eventKey) || isAdmin());
+        allow create: if request.auth != null
+          && joinedEvent(eventKey)
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name == myProfileName('名無しさん')
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 200
+          && request.resource.data.createdAt == request.time;
         allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
       }
     }

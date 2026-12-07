@@ -97,6 +97,8 @@ class EventStage extends StatefulWidget {
     this.controller,
     this.autoFireworks = false,
     this.showTreat = true,
+    this.canTreat = true,
+    this.onTreatLocked,
   });
   final String photo;
   final List<Color> colors;
@@ -108,6 +110,8 @@ class EventStage extends StatefulWidget {
   final StageController? controller;
   final bool autoFireworks; // お祭りの夜は、ときどき花火
   final bool showTreat;
+  final bool canTreat; // 12/7 社長：おやつは参加した人だけ
+  final VoidCallback? onTreatLocked;
 
   // 奥行きの列（0 がいちばん奥、1 がいちばん手前）
   static const lanes = [1.0, .62, .3, 0.0];
@@ -619,7 +623,11 @@ class _EventStageState extends State<EventStage> with SingleTickerProviderStateM
             right: waiting.isEmpty ? 14 : null,
             left: waiting.isEmpty ? null : 14,
             bottom: waiting.isEmpty || hidden <= 0 ? 14 : 50,
-            child: _TreatButton(busy: t != null, onTap: _dropTreat),
+            child: _TreatButton(
+              busy: t != null,
+              locked: !widget.canTreat,
+              onTap: widget.canTreat ? _dropTreat : (widget.onTreatLocked ?? () {}),
+            ),
           ),
         for (final x in waiting)
           Positioned(
@@ -703,8 +711,9 @@ class _EventStageState extends State<EventStage> with SingleTickerProviderStateM
 }
 
 class _TreatButton extends StatefulWidget {
-  const _TreatButton({required this.busy, required this.onTap});
+  const _TreatButton({required this.busy, required this.onTap, this.locked = false});
   final bool busy;
+  final bool locked; // 参加していないと、押すと「参加すると投げられます」
   final VoidCallback onTap;
 
   @override
@@ -735,10 +744,14 @@ class _TreatButtonState extends State<_TreatButton> {
               borderRadius: BorderRadius.circular(22),
               boxShadow: const [BoxShadow(color: Color(0x44000000), blurRadius: 8, offset: Offset(0, 3))],
             ),
-            child: const Row(mainAxisSize: MainAxisSize.min, children: [
-              CustomPaint(size: Size(26, 13), painter: _BonePainter()),
-              SizedBox(width: 6),
-              Text('おやつ', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF3D2B1F))),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const CustomPaint(size: Size(26, 13), painter: _BonePainter()),
+              const SizedBox(width: 6),
+              const Text('おやつ', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF3D2B1F))),
+              if (widget.locked) ...[
+                const SizedBox(width: 4),
+                Icon(Icons.lock_rounded, size: 15, color: Colors.grey[600]),
+              ],
             ]),
           ),
         ),
