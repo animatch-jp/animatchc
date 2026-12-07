@@ -326,16 +326,16 @@ class _EventStageState extends State<EventStage> with SingleTickerProviderStateM
     if (_treat != null || _sims.isEmpty || _w <= 0) return;
     const z = .62;
     final x = _w * (.2 + _rnd.nextDouble() * .6);
-    final t = _Treat(x, _laneY(z) + _size(z) + 20)..wait = 6;
+    final t = _Treat(x, _laneY(z) + _size(z) + 14)..wait = 6;
     _treat = t;
     // 近い子から4匹が走ってくる
     final near = _sims.entries.toList()..sort((a, b) => (_cx(a.value) - x).abs().compareTo((_cx(b.value) - x).abs()));
-    for (final e in near.take(4)) {
+    for (final e in near.take(5)) {
       final s = e.value;
       final sp = _span(s.z);
       if (sp <= 0) continue;
       // 少しずつずらして、重ならないように
-      final off = (near.indexOf(e) - 1.5) * _size(s.z) * .45;
+      final off = (near.indexOf(e) - 2) * _size(s.z) * .45;
       s
         ..target = ((x + off - _margin(s.z) - _size(s.z) / 2) / sp).clamp(0.0, 1.0)
         ..pause = 0;
@@ -441,7 +441,7 @@ class _EventStageState extends State<EventStage> with SingleTickerProviderStateM
       if (t.fall < 1) {
         t.fall = math.min(1, t.fall + dt / .55);
       } else if (t.eater != null) {
-        t.left -= dt / 1.5;
+        t.left -= dt / 2.4;
         if (_rnd.nextDouble() < 12 * dt) {
           _parts.add(_Particle(2, t.x + (_rnd.nextDouble() - .5) * 14, t.groundY - 4, (_rnd.nextDouble() - .5) * 60,
               -40 - _rnd.nextDouble() * 50, .6, const Color(0xFFB9824A), size: 2.4));
@@ -574,23 +574,23 @@ class _EventStageState extends State<EventStage> with SingleTickerProviderStateM
           ),
         ),
         Positioned(left: 20, right: 20, top: widget.topPad, child: widget.header),
-        // おやつ（奥の子より前、手前の子よりうしろ）
+        for (final w in order)
+          if (_sims[w.id] != null) _walker(w, _sims[w.id]!),
+        // おやつ（よく見えるように、子たちの上にかく。足もとに影）
         if (t != null)
           Positioned(
-            left: t.x - 16,
-            top: t.groundY - 14 - (1 - Curves.bounceOut.transform(t.fall)) * (t.groundY - _h * .25),
+            left: t.x - 24,
+            top: t.groundY - 20 - (1 - Curves.bounceOut.transform(t.fall)) * (t.groundY - _h * .25),
             child: IgnorePointer(
               child: Opacity(
                 opacity: t.left.clamp(0.0, 1.0),
                 child: Transform.scale(
-                  scale: .55 + .45 * t.left.clamp(0.0, 1.0),
-                  child: const CustomPaint(size: Size(32, 16), painter: _BonePainter()),
+                  scale: .6 + .4 * t.left.clamp(0.0, 1.0),
+                  child: const CustomPaint(size: Size(48, 24), painter: _BonePainter()),
                 ),
               ),
             ),
           ),
-        for (final w in order)
-          if (_sims[w.id] != null) _walker(w, _sims[w.id]!),
         // ふきだし（いちばん上に重ねる）
         for (final w in order)
           if (_sims[w.id]?.bubble != null) _bubble(_sims[w.id]!),
