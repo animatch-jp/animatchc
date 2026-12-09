@@ -1563,7 +1563,7 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     var chat = _isOpen;
     if (room.id == 'challenge') {
       final done = _doneToday;
-      label = done ? 'きょうはやりました！ また明日' : 'やった！';
+      label = done ? 'きょうはやりました' : 'やった！';
       icon = done ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded;
       onTap = done ? null : _doDone;
       soft = done;

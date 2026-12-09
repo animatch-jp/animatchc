@@ -370,9 +370,7 @@ class _TalkBoardState extends State<TalkBoard> {
               icon: widget.rsvped ? Icons.event_available_rounded : Icons.event_rounded, outlined: widget.rsvped),
           const SizedBox(height: 4),
         ],
-        Text(widget.rsvped ? '参加予定です。始まる前にホームでお知らせします' : '参加予定にすると、始まる前にホームでお知らせします',
-            style: TextStyle(fontSize: 11, color: Colors.grey[600])),
-        const SizedBox(height: 14),
+        const SizedBox(height: 6),
         Row(children: [
           const Text('話すこと', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _ink)),
           const SizedBox(width: 4),
