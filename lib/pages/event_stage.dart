@@ -760,7 +760,15 @@ class _TreatButtonState extends State<_TreatButton> {
   }
 }
 
-// ほねの形のおやつ
+// ほねの形のおやつ（ほかの画面でも使う）
+class BoneIcon extends StatelessWidget {
+  const BoneIcon({super.key, this.width = 32});
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size(width, width / 2), painter: const _BonePainter());
+}
+
 class _BonePainter extends CustomPainter {
   const _BonePainter();
 

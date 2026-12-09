@@ -699,9 +699,10 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
       final goal = ev.goal ?? 100;
       final n = _doneUsers.length;
       out.add(GoalLastCard(
-        goalText: 'みんなで$goal匹が「やった！」',
-        goalNow: n >= goal ? 'いま$n匹。目標たっせい！' : 'いま$n匹。あと${goal - n}匹',
-        progress: n / goal,
+        label: 'やった！',
+        now: n,
+        goal: goal,
+        unit: '匹',
         info: _last,
         color: c,
         faces: _facesRow(_doneUsers),
@@ -744,9 +745,10 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
       }
       final before = now.isBefore(ev.start);
       out.add(GoalLastCard(
-        goalText: '10人でおしゃべり',
-        goalNow: before ? '参加予定 ${_rsvpUsers.length}人' : 'いま${people.length}人',
-        progress: (before ? _rsvpUsers.length : people.length) / 10,
+        label: before ? '参加予定' : '参加',
+        now: before ? _rsvpUsers.length : people.length,
+        goal: 10,
+        unit: '人',
         info: _last,
         color: c,
       ));
@@ -754,9 +756,10 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
     if (_isFes && ev != null) {
       final goal = ev.goal ?? 100;
       out.add(GoalLastCard(
-        goalText: 'みんなで$goalこ集める',
-        goalNow: docs.length >= goal ? 'いま${docs.length}こ。目標たっせい！' : 'いま${docs.length}こ。あと${goal - docs.length}こ',
-        progress: docs.length / goal,
+        label: 'みんなで',
+        now: docs.length,
+        goal: goal,
+        unit: 'こ',
         info: _last,
         color: c,
       ));
@@ -786,7 +789,7 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
         out.add(TodayPhotoCard(
           entry: pick,
           title: ended ? '優勝' : 'きょうの1枚',
-          sub: ended ? '$whoさんの写真' : '$whoさん・いちばん応援が多い写真',
+          sub: '$whoさん',
           color: c,
           onOpen: _openPhoto,
         ));
@@ -794,9 +797,10 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
       final top = all.where((p) => p.paws > 0).toList()..sort((a, b) => b.paws.compareTo(a.paws));
       if (top.isNotEmpty) out.add(PhotoPodium(top: top.take(3).toList(), color: c, onOpen: _openPhoto));
       out.add(GoalLastCard(
-        goalText: 'みんなで写真を30枚',
-        goalNow: all.length >= 30 ? 'いま${all.length}枚。目標たっせい！' : 'いま${all.length}枚。あと${30 - all.length}枚',
-        progress: all.length / 30,
+        label: '写真',
+        now: all.length,
+        goal: 30,
+        unit: '枚',
         info: _last,
         color: c,
       ));

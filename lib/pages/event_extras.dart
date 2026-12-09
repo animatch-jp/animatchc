@@ -373,8 +373,11 @@ class _TalkBoardState extends State<TalkBoard> {
         Text(widget.rsvped ? '参加予定です。始まる前にホームでお知らせします' : '参加予定にすると、始まる前にホームでお知らせします',
             style: TextStyle(fontSize: 11, color: Colors.grey[600])),
         const SizedBox(height: 14),
-        const Text('話すことのカード（押すと、そのまま書けます）',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _ink)),
+        Row(children: [
+          const Text('話すこと', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _ink)),
+          const SizedBox(width: 4),
+          Icon(Icons.touch_app_rounded, size: 16, color: Colors.grey[600]),
+        ]),
         const SizedBox(height: 8),
         SizedBox(
           height: 96,
@@ -1252,111 +1255,116 @@ class LastTimeInfo {
 class GoalLastCard extends StatelessWidget {
   const GoalLastCard({
     super.key,
-    required this.goalText,
-    required this.goalNow,
+    required this.label,
+    required this.now,
+    required this.goal,
+    required this.unit,
     required this.info,
     required this.color,
-    this.progress,
     this.faces,
   });
-  final String goalText; // 今回の目標
-  final String goalNow; // いまどこまで
+  final String label; // 「みんなで」「参加予定」など、数字の前の短いことば
+  final int now, goal;
+  final String unit; // 匹・枚・人・こ
   final LastTimeInfo? info;
   final Color color;
-  final double? progress; // 0〜1
   final Widget? faces; // 参加した子の顔
+
+  Widget _chip(IconData icon, String text) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(color: const Color(0xFFF5F1EC), borderRadius: BorderRadius.circular(12)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 16, color: const Color(0xFF8C7B6B)),
+          const SizedBox(width: 4),
+          Text(text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: _ink)),
+        ]),
+      );
 
   @override
   Widget build(BuildContext context) {
     final i = info;
-    final lines = <String>[];
-    if (i != null && !i.first) {
-      if (i.doneCount != null && i.goal != null) {
-        lines.add('目標${i.goal}匹のうち、${i.doneCount}匹がやりました${i.doneCount! >= i.goal! ? '（達成！）' : ''}');
-      }
-      if (i.people > 0) lines.add('${i.people}人が参加');
-      if (i.posts > 0) lines.add('写真とひとことが${i.posts}こ');
-      if (lines.isEmpty) lines.add('参加した人はいませんでした');
-    }
+    final done = now >= goal;
     return _Board(
-      title: '今回の目標',
+      title: '目標',
       icon: Icons.flag_rounded,
       color: color,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(goalText, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: _ink)),
-        const SizedBox(height: 2),
-        Text(goalNow, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: color)),
-        if (progress != null) ...[
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: progress!.clamp(0.0, 1.0)),
-              duration: const Duration(milliseconds: 1000),
-              curve: Curves.easeOutCubic,
-              builder: (_, v, __) => LinearProgressIndicator(
-                value: v,
-                minHeight: 14,
-                color: color,
-                backgroundColor: color.withValues(alpha: .15),
-              ),
+        // 大きな数字：いま / 目標
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.grey[700])),
+          const SizedBox(width: 6),
+          Text('$now', style: TextStyle(fontSize: 34, height: 1, fontWeight: FontWeight.w900, color: color)),
+          Text(' / $goal$unit', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _ink)),
+          const Spacer(),
+          if (done)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)),
+              child: const Text('たっせい', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900)),
+            )
+          else
+            Text('あと${goal - now}$unit', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: color)),
+        ]),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: goal <= 0 ? 0 : (now / goal).clamp(0.0, 1.0)),
+            duration: const Duration(milliseconds: 1000),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, __) => LinearProgressIndicator(
+              value: v,
+              minHeight: 14,
+              color: color,
+              backgroundColor: color.withValues(alpha: .15),
             ),
           ),
-        ],
+        ),
         if (faces != null) ...[const SizedBox(height: 10), faces!],
         const SizedBox(height: 12),
-        Container(height: 1, color: color.withValues(alpha: .18)),
-        const SizedBox(height: 10),
-        Row(children: [
-          Icon(Icons.history_rounded, size: 18, color: Colors.grey[600]),
-          const SizedBox(width: 6),
-          Text(i == null ? '前回の結果' : (i.first ? '前回の結果' : '${i.label}の結果'),
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.grey[700])),
-        ]),
-        const SizedBox(height: 6),
-        if (i == null)
-          Text('読みこんでいます…', style: TextStyle(fontSize: 13, color: Colors.grey[600]))
-        else if (i.first)
-          const Text('まだ前回の記録はありません。今回がはじめての記録になります', style: TextStyle(fontSize: 14, color: _ink))
-        else ...[
-          for (final l in lines)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Text('・$l', style: const TextStyle(fontSize: 14, color: _ink, height: 1.4)),
-            ),
-          if (i.photos.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Row(children: [
-              for (var k = 0; k < i.photos.length; k++)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Stack(clipBehavior: Clip.none, children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image(image: stageImage(i.photos[k]), width: 72, height: 72, fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(width: 72, height: 72, color: color.withValues(alpha: .15))),
-                    ),
-                    Positioned(
-                      left: -4,
-                      top: -4,
-                      child: Container(
-                        width: 22,
-                        height: 22,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: k == 0 ? const Color(0xFFE8A93B) : const Color(0xFF8C7B6B),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
-                        ),
-                        child: Text('${k + 1}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
-                      ),
-                    ),
-                  ]),
-                ),
-            ]),
-            const SizedBox(height: 2),
-            Text('前回の上位の写真', style: TextStyle(fontSize: 11, color: Colors.grey[600])),
+        // 前回：数字だけを、印つきで
+        Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text(i == null || i.first ? '前回' : i.label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.grey[600])),
+          if (i == null)
+            _chip(Icons.hourglass_empty_rounded, '…')
+          else if (i.first)
+            _chip(Icons.fiber_new_rounded, 'はじめて')
+          else ...[
+            if (i.people > 0) _chip(Icons.group_rounded, '${i.people}人'),
+            if (i.doneCount != null && i.goal != null) _chip(Icons.pets, '${i.doneCount}/${i.goal}匹'),
+            if (i.posts > 0) _chip(Icons.chat_bubble_rounded, '${i.posts}'),
           ],
+        ]),
+        if (i != null && i.photos.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Row(children: [
+            for (var k = 0; k < i.photos.length; k++)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Stack(clipBehavior: Clip.none, children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image(image: stageImage(i.photos[k]), width: 72, height: 72, fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(width: 72, height: 72, color: color.withValues(alpha: .15))),
+                  ),
+                  Positioned(
+                    left: -4,
+                    top: -4,
+                    child: Container(
+                      width: 22,
+                      height: 22,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: k == 0 ? const Color(0xFFE8A93B) : const Color(0xFF8C7B6B),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                      child: Text('${k + 1}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+                ]),
+              ),
+          ]),
         ],
       ]),
     );
@@ -1376,7 +1384,7 @@ class StreakDays extends StatelessWidget {
     final today = dayKey(DateTime.now());
     final n = days.where((d) => done.contains(dayKey(d))).length;
     return _Board(
-      title: 'うちの子の、続けた日',
+      title: '続けた日  $n日',
       icon: Icons.calendar_month_rounded,
       color: color,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1408,9 +1416,6 @@ class StreakDays extends StatelessWidget {
               ]),
             ),
         ]),
-        const SizedBox(height: 10),
-        Text(n == 0 ? '毎日「やった！」を押すと、足あとのスタンプがたまります' : '$n日やりました。毎日押すと、スタンプがたまります',
-            style: const TextStyle(fontSize: 13, color: _ink)),
       ]),
     );
   }
@@ -1502,35 +1507,32 @@ class TalkSummaryCard extends StatelessWidget {
       color: color,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          _num('$people', '人が参加'),
+          _num(Icons.group_rounded, '$people人'),
           const SizedBox(width: 18),
-          _num('$posts', 'このひとこと'),
+          _num(Icons.chat_bubble_rounded, '$posts'),
         ]),
         if (best != null) ...[
           const SizedBox(height: 12),
-          Text('いちばん共感が集まったひとこと', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.grey[700])),
-          const SizedBox(height: 6),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: color.withValues(alpha: .08), borderRadius: BorderRadius.circular(14)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.format_quote_rounded, size: 22, color: color),
               Text(best!, style: const TextStyle(fontSize: 15, color: _ink, height: 1.45)),
               const SizedBox(height: 4),
               Text(bestName, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
             ]),
           ),
         ],
-        const SizedBox(height: 10),
-        Text('おつかれさまでした。次の会も、見るだけでも大丈夫です', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
       ]),
     );
   }
 
-  Widget _num(String n, String label) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Text(n, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: color, height: 1)),
-        const SizedBox(width: 3),
-        Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _ink)),
+  Widget _num(IconData icon, String n) => Row(children: [
+        Icon(icon, size: 24, color: color),
+        const SizedBox(width: 6),
+        Text(n, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: color, height: 1)),
       ]);
 }
 
@@ -1549,9 +1551,6 @@ class LanternBoard extends StatelessWidget {
       icon: Icons.light_rounded,
       color: color,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(wishes.isEmpty ? 'まだ1つもありません。うちの子のねがいごとを、ちょうちんに書いてみませんか' : 'みんなのねがいごと（${wishes.length}こ）',
-            style: const TextStyle(fontSize: 13, color: _ink)),
-        const SizedBox(height: 12),
         if (wishes.isNotEmpty)
           LayoutBuilder(builder: (context, c) {
             final per = math.max(2, (c.maxWidth / 104).floor());
@@ -1560,8 +1559,8 @@ class LanternBoard extends StatelessWidget {
               for (var i = 0; i < math.min(wishes.length, 12); i++) _Lantern(text: wishes[i], width: w, seed: i),
             ]);
           }),
-        const SizedBox(height: 12),
-        if (onWrite != null) _bigButton('ねがいごとを書く', color, onWrite, icon: Icons.edit_rounded, outlined: true),
+        if (wishes.isNotEmpty) const SizedBox(height: 12),
+        if (onWrite != null) _bigButton('ねがいごとを書く', color, onWrite, icon: Icons.edit_rounded, outlined: wishes.isNotEmpty),
       ]),
     );
   }
@@ -1685,42 +1684,58 @@ class JoinPerksCard extends StatelessWidget {
   final Color color;
   final VoidCallback onTalk;
 
+  Widget _tile(Widget pic, String label) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(color: color.withValues(alpha: .08), borderRadius: BorderRadius.circular(16)),
+          child: Column(children: [
+            SizedBox(height: 34, child: Center(child: pic)),
+            const SizedBox(height: 6),
+            Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: _ink)),
+          ]),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
-    Widget row(IconData i, String t) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(10)),
-              child: Icon(i, size: 19, color: color),
-            ),
-            const SizedBox(width: 10),
-            Expanded(child: Text(t, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _ink))),
-          ]),
-        );
     if (joined) {
-      return _Board(
-        title: '参加しています',
-        icon: Icons.check_circle_rounded,
-        color: color,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('参加した人だけのチャットで、ほかの飼い主さんと話せます', style: TextStyle(fontSize: 14, color: _ink, height: 1.4)),
-          const SizedBox(height: 12),
-          _bigButton('参加した人のチャットを開く', color, onTalk, icon: Icons.forum_rounded),
+      return Container(
+        margin: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withValues(alpha: .35)),
+        ),
+        child: Row(children: [
+          Icon(Icons.check_circle_rounded, color: color, size: 24),
+          const SizedBox(width: 6),
+          const Text('参加中', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: _ink)),
+          const Spacer(),
+          FilledButton.icon(
+            onPressed: onTalk,
+            style: FilledButton.styleFrom(
+              backgroundColor: color,
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            ),
+            icon: const Icon(Icons.forum_rounded),
+            label: const Text('チャット', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+          ),
         ]),
       );
     }
     return _Board(
-      title: '参加するとできること',
+      title: '参加すると',
       icon: Icons.card_giftcard_rounded,
       color: color,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        row(Icons.pets, 'うちの子が、上の写真の中を歩きます'),
-        row(Icons.cookie_rounded, '「おやつ」を投げて、みんなの子を集められます'),
-        row(Icons.forum_rounded, '参加した人だけのチャットで話せます'),
-        Text('下のボタンから参加できます', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+      child: Row(children: [
+        _tile(Icon(Icons.pets, size: 30, color: color), '歩く'),
+        const SizedBox(width: 8),
+        _tile(const BoneIcon(width: 40), 'おやつ'),
+        const SizedBox(width: 8),
+        _tile(Icon(Icons.forum_rounded, size: 30, color: color), 'チャット'),
       ]),
     );
   }
