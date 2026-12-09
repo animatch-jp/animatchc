@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
 import 'dart:ui';
+import 'pages/pet_profile_view.dart';
 import 'pages/event_hub_page.dart' show MeetBoardPage;
 import 'pages/hiroba_data.dart';
 import 'pages/hiroba_room_page.dart';
@@ -115,6 +116,8 @@ class MyApp extends StatelessWidget {
                   ? const EventExtrasPreview()
                   : _preview == 'room'
                   ? _roomPreview()
+                  : _preview == 'profile'
+                  ? const ProfilePreviewPage()
                   : const SplashPage(),
     );
   }

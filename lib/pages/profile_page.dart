@@ -26,6 +26,10 @@ import 'badge_progress_page.dart';
 import 'help_page.dart';
 import 'pet_records.dart';
 import '../services/age_utils.dart';
+import 'pet_profile_view.dart';
+import 'pet_brag_page.dart';
+import 'lost_pet_page.dart';
+import 'hiroba_data.dart' show dayKey;
 
 
 class PetData {
@@ -86,6 +90,10 @@ class _ProfilePageState extends State<ProfilePage> {
   List<String> _userInterests = [];
   List<String> _userSpots = [];
   List<PetData> _pets = [];
+  // 12/9 作り直し：うちの子が主役のプロフィール
+  List<ProfilePet> _ppets = [];
+  List<ProfileStop> _stops = [];
+  int _evtBadges = 0;
 
 
   // 下の「マイページ」をもう一度押すと、いちばん上にもどる
@@ -143,6 +151,35 @@ class _ProfilePageState extends State<ProfilePage> {
             _earnedBadges = List<String>.from(data['badges'] ?? []);
 
 
+            final photosByPet = <String, List<(DateTime, String)>>{};
+            for (final b in bragSnapshot.docs) {
+              final m = b.data();
+              final url = (m['imageUrl'] ?? '').toString();
+              final pid = (m['petId'] ?? '').toString();
+              if (url.isEmpty || pid.isEmpty) continue;
+              final t = m['createdAt'];
+              photosByPet.putIfAbsent(pid, () => []).add((t is Timestamp ? t.toDate() : DateTime(2000), url));
+            }
+            _ppets = petsSnapshot.docs.map((d) {
+              final pp = ProfilePet.fromMap(d.id, d.data());
+              final ph = photosByPet[d.id] ?? [];
+              ph.sort((a, b) => b.$1.compareTo(a.$1));
+              pp.photos = ph.map((e) => e.$2).toList();
+              return pp;
+            }).toList();
+            final evt = data['evt'];
+            final joined = evt is Map && evt['joined'] is Map ? evt['joined'] as Map : const {};
+            _stops = [
+              for (final v in joined.values)
+                if (v is Map && v['at'] is Timestamp)
+                  ProfileStop(
+                    name: (v['name'] ?? '').toString(),
+                    at: (v['at'] as Timestamp).toDate(),
+                    room: (v['room'] ?? '').toString(),
+                  ),
+            ]..sort((a, b) => a.at.compareTo(b.at));
+            _evtBadges = evt is Map && evt['badges'] is Map ? (evt['badges'] as Map).length : 0;
+
             _pets = petsSnapshot.docs.map((d) => PetData(
               id: d.id,
               name: d['name'] ?? '',
@@ -185,6 +222,7 @@ class _ProfilePageState extends State<ProfilePage> {
         child: _AddPetSheet(onAdd: (pet) {
           setState(() => _pets.add(pet));
           Navigator.pop(context);
+          _loadUserData();
           // 新しい家族がふえた、うれしいとき
           showHappyBurst(context,
               message: '${pet.name.isEmpty ? 'うちの子' : pet.name}を登録しました',
@@ -204,7 +242,71 @@ class _ProfilePageState extends State<ProfilePage> {
         .doc(pet.id));
     if (!mounted) return;
     setState(() => _pets.removeWhere((p) => p.id == pet.id));
+    _loadUserData();
   }
+  // うちの子の気分・うちの子のこと（ほかの人にも見える。文字数はアプリで20字まで）
+  Future<void> _petUpdate(String petId, Map<String, String> data) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    try {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .collection('pets')
+          .doc(petId)
+          .update(data);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('保存できませんでした。もう一度ためしてください'), backgroundColor: Colors.red));
+      }
+    }
+  }
+
+  Future<void> _openEditProfile() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditProfilePage(
+          userData: {
+            'name': _userName,
+            'ageGroup': _userAgeGroup,
+            'prefecture': _userPrefecture,
+            'animal': _userAnimal,
+            'gender': _userData?['gender'],
+            'bio': _userBio,
+            'relation': _userRelation,
+            'motto': _userMotto,
+            'interests': _userInterests,
+            'spots': _userSpots,
+            'profileImageUrl': _userData?['profileImageUrl'],
+          },
+        ),
+      ),
+    );
+    if (result == true) _loadUserData();
+  }
+
+  void _openPetDetail(ProfilePet p) {
+    final pet = _pets.where((x) => x.id == p.id).firstOrNull;
+    if (pet == null) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PetDetailPage(
+          uid: FirebaseAuth.instance.currentUser?.uid ?? '',
+          petId: pet.id,
+          petName: pet.name,
+          petType: pet.type,
+          petAge: pet.age,
+          petBio: pet.bio,
+          petTags: pet.tags,
+          petImageUrl: pet.imageUrl,
+        ),
+      ),
+    );
+  }
+
   void _editPet(int index) {
     final pet = _pets[index];
     final nameCtrl = TextEditingController(text: pet.name);
@@ -359,6 +461,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         pet.imageUrl = imageUrl;
                       });
                       Navigator.pop(context);
+                      _loadUserData();
                     },
                     style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFE8845A),
@@ -369,6 +472,31 @@ class _ProfilePageState extends State<ProfilePage> {
                     child: const Text('保存',
                         style: TextStyle(
                             fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () async {
+                      final ok = await showDialog<bool>(
+                        context: context,
+                        builder: (c) => AlertDialog(
+                          title: Text('${pet.name}を消しますか？'),
+                          content: const Text('記録帳も、いっしょに消えます'),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('やめる')),
+                            TextButton(
+                                onPressed: () => Navigator.pop(c, true),
+                                child: const Text('消す', style: TextStyle(color: Colors.red))),
+                          ],
+                        ),
+                      );
+                      if (ok != true || !context.mounted) return;
+                      Navigator.pop(context);
+                      _deletePet(pet);
+                    },
+                    icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
+                    label: const Text('この子を消す', style: TextStyle(color: Colors.red)),
                   ),
                 ),
               ],
@@ -405,474 +533,31 @@ class _ProfilePageState extends State<ProfilePage> {
         controller: _scroll,
         child: Column(
           children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(28))),
-              child: Column(
-                children: [
-                  Container(
-                    width: 90, height: 90,
-                    decoration: BoxDecoration(
-                        color: const Color(0xFFE8845A).withOpacity(0.2),
-                        shape: BoxShape.circle),
-                    child: _userData?['profileImageUrl'] != null &&
-                        (_userData!['profileImageUrl'] as String).isNotEmpty
-                        ? ClipOval(
-                      child: Image.network(
-                        _userData!['profileImageUrl'] as String,
-                        width: 90, height: 90,
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                        : Center(
-                      child: Text(
-                        _userName.isNotEmpty ? _userName[0] : '🐾',
-                        style: const TextStyle(
-                            fontSize: 44,
-                            color: Color(0xFFE8845A),
-                            fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(_userName,
-                      style: const TextStyle(fontSize: 24,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF3D2B1F))),
-                  Text([_userAgeGroup, _userPrefecture].where((s) => s.isNotEmpty).join('・'),
-                      style: const TextStyle(color: Colors.grey)),
-                  const SizedBox(height: 4),
-                  Text('$_userAnimal好き',
-                      style: const TextStyle(
-                          color: Colors.grey, fontSize: 13)),
-                  if (_userMotto.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(
-                          color: const Color(0xFFE8845A).withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(14)),
-                      child: Text('💬 $_userMotto',
-                          style: const TextStyle(fontSize: 13, color: Color(0xFFE8845A))),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  GestureDetector(
-                    onTap: () async {
-
-                      final result = await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => EditProfilePage(
-                            userData: {
-                              'name': _userName,
-                              'ageGroup': _userAgeGroup,
-                              'prefecture': _userPrefecture,
-                              'animal': _userAnimal,
-                              'gender': _userData?['gender'],
-                              'bio': _userBio,
-                              'relation': _userRelation,
-                              'motto': _userMotto,
-                              'interests': _userInterests,
-                              'spots': _userSpots,
-                              'profileImageUrl':
-                              _userData?['profileImageUrl'],
-                            },
-                          ),
-
-                        ),
-                      );
-                      if (result == true) _loadUserData();
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                          color: Colors.grey[100],
-                          borderRadius: BorderRadius.circular(20)),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.edit_rounded,
-                              color: Colors.grey, size: 16),
-                          SizedBox(width: 6),
-                          Text('編集',
-                              style: TextStyle(fontSize: 13,
-                                  color: Colors.grey,
-                                  fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+            PetProfileView(
+              pets: _ppets,
+              isMine: true,
+              stops: _stops,
+              badgeCount: _earnedBadges.length + _evtBadges,
+              owner: ProfileOwner(
+                name: _userName,
+                ageGroup: _userAgeGroup,
+                photo: _userData?['profileImageUrl'] as String?,
+                motto: _userMotto,
+                interests: _userInterests,
+                spots: _userSpots,
               ),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20)),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _StatItem('$_bragCount', 'ペット自慢投稿'),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('バッジ 🏅',
-                            style: TextStyle(fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF3D2B1F))),
-                        TextButton(
-                          onPressed: () => Navigator.push(context,
-                              MaterialPageRoute(builder: (_) => const BadgeProgressPage())),
-                          child: const Text('達成状況を見る',
-                              style: TextStyle(fontSize: 12, color: Color(0xFFE8845A))),
-                        ),
-
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        _BadgeItem(
-                          emoji: '🐾',
-                          label: 'はじめの\n一歩',
-                          sublabel: '登録できた',
-                          earned: _earnedBadges.contains('はじめの一歩'),
-                        ),
-                        const SizedBox(width: 16),
-                        _BadgeItem(
-                          emoji: '🏅',
-                          label: 'うちの子\nお題マスター',
-                          sublabel: 'うちの子系(30個)',
-                          earned: _earnedBadges.contains('うちの子お題マスター'),
-                        ),
-                        const SizedBox(width: 16),
-                        _BadgeItem(
-                          emoji: '🔍',
-                          label: '発見マスター',
-                          sublabel: '誰でも系(20個)',
-                          earned: _earnedBadges.contains('発見マスター'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('自己紹介',
-
-                        style: TextStyle(fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF3D2B1F))),
-                    const SizedBox(height: 8),
-                    Text(
-                      _userBio.isNotEmpty ? _userBio : '自己紹介を書いてみよう！',
-                      style: TextStyle(
-                          fontSize: 14,
-                          color: _userBio.isNotEmpty
-                              ? const Color(0xFF3D2B1F)
-                              : Colors.grey,
-                          height: 1.6),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('動物との関わり方',
-                        style: TextStyle(fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF3D2B1F))),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8, runSpacing: 8,
-                      children: ['🏠 飼ってる', '👀 見るのが好き',
-                        '🔥 ガチ勢', '🌱 これから飼いたい']
-                          .map((r) {
-                        final sel = r.contains(_userRelation) &&
-                            _userRelation.isNotEmpty;
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 8),
-                          decoration: BoxDecoration(
-                              color: sel
-                                  ? const Color(0xFFE8845A)
-                                  : Colors.grey[100],
-                              borderRadius: BorderRadius.circular(20)),
-                          child: Text(r,
-                              style: TextStyle(fontSize: 13,
-                                  color: sel
-                                      ? Colors.white
-                                      : Colors.grey[600])),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (_userInterests.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20)),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('好きなこと 🐾',
-                          style: TextStyle(fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF3D2B1F))),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8, runSpacing: 8,
-                        children: _userInterests.map((it) => Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 8),
-                          decoration: BoxDecoration(
-                              color: const Color(0xFFE8845A).withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(20)),
-                          child: Text(it,
-                              style: const TextStyle(fontSize: 13, color: Color(0xFFE8845A))),
-                        )).toList(),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-            if (_userSpots.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20)),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('よく行く場所 📍',
-                          style: TextStyle(fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF3D2B1F))),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8, runSpacing: 8,
-                        children: _userSpots.map((s) => Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 8),
-                          decoration: BoxDecoration(
-                              color: const Color(0xFF2D6A4F).withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(20)),
-                          child: Text(s,
-                              style: const TextStyle(fontSize: 13, color: Color(0xFF2D6A4F))),
-                        )).toList(),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('私のペット 🐾',
-
-                            style: TextStyle(fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF3D2B1F))),
-                        TextButton.icon(
-                          onPressed: _addPet,
-                          icon: const Icon(Icons.add_circle_rounded,
-                              color: Color(0xFFE8845A), size: 18),
-                          label: const Text('追加',
-                              style: TextStyle(
-                                  color: Color(0xFFE8845A),
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                      ],
-                    ),
-                    if (_pets.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text('ペットを追加しよう！',
-                            style: TextStyle(
-                                color: Colors.grey[500], fontSize: 13)),
-                      )
-                    else
-                      ..._pets.asMap().entries.map((entry) {
-                        final i = entry.key;
-                        final pet = entry.value;
-                        return GestureDetector(
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => PetDetailPage(
-                                uid: FirebaseAuth.instance.currentUser?.uid ?? '',
-                                petId: pet.id,
-                                petName: pet.name,
-                                petType: pet.type,
-                                petAge: pet.age,
-                                petBio: pet.bio,
-                                petTags: pet.tags,
-                                petImageUrl: pet.imageUrl,
-                              ),
-                            ),
-                          ),
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                                color: const Color(0xFFFFF8F5),
-                                borderRadius: BorderRadius.circular(14)),
-                            child: Row(
-                              children: [
-                                ClipRRect(
-
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: pet.imageUrl != null &&
-                                      pet.imageUrl!.isNotEmpty
-                                      ? Image.network(pet.imageUrl!,
-                                      width: 56, height: 56,
-                                      fit: BoxFit.cover)
-                                      : Container(
-                                      width: 56, height: 56,
-                                      color: Colors.orange[50],
-                                      child: const Center(
-                                          child: Text('🐾',
-                                              style: TextStyle(
-                                                  fontSize: 28)))),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    children: [
-                                      Text('${pet.name}（${pet.type}）',
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              color: Color(0xFF3D2B1F))),
-                                      Text(pet.age.isNotEmpty ? pet.age : '',
-                                          style: TextStyle(fontSize: 12,
-                                              color: Colors.grey[600])),
-                                      Wrap(
-                                        spacing: 4,
-                                        children: pet.tags.map((tag) =>
-                                            Container(
-                                              padding: const EdgeInsets
-                                                  .symmetric(
-                                                  horizontal: 8,
-                                                  vertical: 2),
-                                              decoration: BoxDecoration(
-                                                  color: const Color(
-                                                      0xFFE8845A)
-                                                      .withOpacity(0.1),
-                                                  borderRadius:
-                                                  BorderRadius.circular(
-                                                      8)),
-                                              child: Text(tag,
-                                                  style: const TextStyle(
-                                                      fontSize: 10,
-                                                      color: Color(
-                                                          0xFFE8845A))),
-                                            )).toList(),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Column(
-                                  children: [
-                                    IconButton(
-                                        onPressed: () => _editPet(i),
-                                        icon: const Icon(Icons.edit_rounded,
-                                            color: Colors.grey, size: 20)),
-                                    IconButton(
-                                        onPressed: () => _deletePet(pet),
-                                        icon: const Icon(
-                                            Icons.delete_rounded,
-                                            color: Colors.red, size: 20)),
-                                  ],
-                                ),
-                                const Icon(Icons.chevron_right_rounded,
-                                    color: Colors.grey, size: 20),
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
-
-                  ],
-                ),
-              ),
+              onMood: (p, m) => _petUpdate(p.id, {'mood': m, 'moodDay': dayKey(DateTime.now())}),
+              onSaveFacts: (p, f) => _petUpdate(p.id, f),
+              onAddPet: _addPet,
+              onEditPet: (p) {
+                final i = _pets.indexWhere((x) => x.id == p.id);
+                if (i >= 0) _editPet(i);
+              },
+              onEditOwner: _openEditProfile,
+              onRecords: _openPetDetail,
+              onPhotos: (p) => Navigator.push(context, MaterialPageRoute(builder: (_) => const PetBragPage())),
+              onLost: (p) => Navigator.push(context, MaterialPageRoute(builder: (_) => const LostPetPage())),
+              onBadges: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BadgeProgressPage())),
             ),
             const SizedBox(height: 16),
             Padding(
