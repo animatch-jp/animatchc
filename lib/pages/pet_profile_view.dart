@@ -1065,7 +1065,7 @@ class _ProfilePreviewPageState extends State<ProfilePreviewPage> {
           owner: const ProfileOwner(
             name: 'あや',
             ageGroup: '30代',
-            motto: '猫2匹と暮らしています。公園でよくお散歩しています',
+            motto: '犬1匹、猫1匹と暮らしています。公園でよくお散歩しています',
             interests: ['写真', 'お散歩', '手作りおやつ'],
             spots: ['近所の公園', '川ぞいの道'],
           ),
