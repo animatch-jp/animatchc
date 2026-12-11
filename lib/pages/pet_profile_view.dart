@@ -1007,18 +1007,18 @@ class _ProfilePreviewPageState extends State<ProfilePreviewPage> {
     ProfilePet(
       id: 'a',
       name: 'むぎ',
-      type: '猫',
+      type: '犬',
       age: '5',
-      imageUrl: '${_pv}pet_d.jpg',
+      imageUrl: '${_pv}pet_f.jpg',
       mood: 'ねむい',
       moodDay: dayKey(DateTime.now()),
       likes: '日なたぼっこ',
       dislikes: '掃除機の音',
       homeDay: '2021年6月',
       birthday: _soonBirthday(),
-      photos: ['${_pv}pet_d.jpg', '${_pv}pet_b.jpg', '${_pv}pet_f.jpg', '${_pv}pet_e.jpg'],
+      photos: ['${_pv}pet_f.jpg', '${_pv}pet_a.jpg', '${_pv}pet_e.jpg'],
     ),
-    ProfilePet(id: 'b', name: 'こてつ', type: '犬', age: '3', imageUrl: '${_pv}pet_a.jpg', trick: 'お手'),
+    ProfilePet(id: 'b', name: 'こてつ', type: '猫', age: '3', imageUrl: '${_pv}pet_d.jpg', trick: 'ハイタッチ'),
   ];
 
   static String _soonBirthday() {
