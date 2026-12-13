@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'photo_clean.dart';
 
 class CloudinaryService {
   static const String cloudName = 'dx2xqewxb';
@@ -34,6 +35,9 @@ class CloudinaryService {
     try {
       final uri = Uri.parse(
           'https://api.cloudinary.com/v1_1/$cloudName/image/upload');
+
+      // 撮った場所などのかくれた情報を、送る前に消す（Cloudinary は元の写真をそのまま見せるため）
+      bytes = PhotoClean.strip(bytes);
 
       final request = http.MultipartRequest('POST', uri)
         ..fields['upload_preset'] = uploadPreset
