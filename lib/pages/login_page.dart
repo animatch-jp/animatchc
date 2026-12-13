@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../feature_flags.dart';
 import '../widgets/login_help.dart';
 import 'package:flutter/services.dart';
 import '../services/private_account.dart';
@@ -433,7 +434,7 @@ Widget build(BuildContext context) {
                             decoration: TextDecoration.underline)),
                   ),
                 ),
-                Center(
+                if (kShowHospitals) Center(
                   child: TextButton(
                     onPressed: () => Navigator.push(context,
                         MaterialPageRoute(

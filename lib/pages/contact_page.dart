@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../feature_flags.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -21,7 +22,7 @@ class _ContactPageState extends State<ContactPage> {
     'アカウントについて',
     '不具合・バグ報告',
     '通報・違反報告',
-    '動物病院情報について',
+    if (kShowHospitals) '動物病院情報について',
     'その他',
   ];
 

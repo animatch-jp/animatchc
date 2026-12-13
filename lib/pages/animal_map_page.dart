@@ -1,4 +1,5 @@
 import 'org_posts.dart';
+import '../feature_flags.dart';
 import 'package:flutter/material.dart';
 import '../services/tab_reselect.dart';
 import '../services/blocked_users.dart';
@@ -159,7 +160,7 @@ Widget _chips() {
         _categoryTab('adoption', '🐾', '里親'),
         _categoryTab('lost', '🔍', '迷子'),
         _categoryTab('volunteer', '🤝', 'ボランティア'),
-        _categoryTab('hospital', '🏥', '病院'),
+        if (kShowHospitals) _categoryTab('hospital', '🏥', '病院'),
       ],
     ),
   );
@@ -207,11 +208,11 @@ void _showMapNotes() {
           const Text('どうぶつマップを使うときの注意',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFF3D2B1F))),
           const SizedBox(height: 14),
-          for (final n in const [
+          for (final n in [
             ['🐾', '里親になりたいとき', '申しこみや条件は、団体ごとにちがいます。チャットで団体にたずねてから決めてください。動物を迎えるのは、家族みんなで話し合ってから。'],
             ['🔍', '迷子をさがしている・見かけたとき', '住所や電話番号など、くわしい個人情報は書かないでください。見かけた場所と時間、動物の特ちょうを書くと見つかりやすくなります。見つかったら「見つかりました」にしてください。'],
             ['🤝', 'ボランティアに行くとき', '日時や持ちものは、団体の募集をよく読んでください。行けなくなったら、早めに団体に伝えましょう。'],
-            ['🏥', '動物病院', 'のっている情報は、病院が自分で書いたものです。行く前に、診療時間や休みを病院に確かめてください。急ぎのときは、まず電話を。'],
+            if (kShowHospitals) ['🏥', '動物病院', 'のっている情報は、病院が自分で書いたものです。行く前に、診療時間や休みを病院に確かめてください。急ぎのときは、まず電話を。'],
             ['🚨', 'あやしいと思ったら', 'お金や個人情報を求められたら、やりとりをやめて、その投稿を通報してください。'],
           ])
             Padding(
@@ -325,7 +326,7 @@ body: _category == 'all'
 children: [
 const Padding(
 padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-child: Text('団体・迷子情報・ボランティア・病院をまとめて探せます',
+child: Text(kShowHospitals ? '団体・迷子情報・ボランティア・病院をまとめて探せます' : '団体・迷子情報・ボランティア・里親をまとめて探せます',
 style: TextStyle(fontSize: 12, color: Colors.grey)),
 ),
 _chips(),
@@ -510,7 +511,7 @@ class _TimelineList extends StatelessWidget {
                           if (BlockedUsers.instance.isBlocked(d.id)) continue;
                           items.add(_itemOf('org', d.id, data));
                         }
-                        for (final d in docsOf(hospSnap)) {
+                        for (final d in kShowHospitals ? docsOf(hospSnap) : const <QueryDocumentSnapshot>[]) {
                           final data = d.data() as Map<String, dynamic>;
                           items.add(_itemOf('hospital', d.id, data));
                         }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../feature_flags.dart';
 
 class HelpPage extends StatelessWidget {
   const HelpPage({super.key});
@@ -17,7 +18,7 @@ class HelpPage extends StatelessWidget {
     {
       'emoji': '🐾',
       'title': 'どうぶつマップ',
-      'desc': '保護団体・迷子情報・里親募集・ボランティア・動物病院を、まとめて地図感覚で探せます。',
+      'desc': kShowHospitals ? '保護団体・迷子情報・里親募集・ボランティア・動物病院を、まとめて地図感覚で探せます。' : '保護団体・迷子情報・里親募集・ボランティアを、まとめて地図感覚で探せます。',
     },
     {
       'emoji': '🔍',
@@ -34,7 +35,7 @@ class HelpPage extends StatelessWidget {
       'title': 'ボランティア',
       'desc': '保護団体が募集するボランティア活動に「興味あります」を伝えられます。',
     },
-    {
+    if (kShowHospitals) {
       'emoji': '🏥',
       'title': '動物病院マップ',
       'desc': '対応動物や診療体制で病院を探せます。実際に利用した人がタグを付けて、評判を共有できます。',
