@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/flagged_content.dart';
 import '../services/blocked_users.dart';
 import '../widgets/motion.dart';
 import '../widgets/animaru_loading.dart';
@@ -162,6 +163,8 @@ class _QuestionList extends StatelessWidget {
           final data = doc.data() as Map<String, dynamic>;
           // ブロックした人の質問は出さない
           if (BlockedUsers.instance.isBlocked(data['uid'])) return false;
+          // 通報がたまった質問は、運営が見るまで出さない
+          if (!FlaggedContent.instance.visible(doc.reference.path, data['uid'])) return false;
           if (categories.isNotEmpty && !categories.contains(data['category'])) return false;
           if (onlyUnsolved && data['solved'] == true) return false;
           return true;
@@ -583,6 +586,7 @@ class _AnswerList extends StatelessWidget {
         // ブロックした人の回答は出さない
         final docs = snapshot.data!.docs
             .where((d) => !BlockedUsers.instance.isBlocked((d.data() as Map<String, dynamic>)['uid']))
+            .where((d) => FlaggedContent.instance.visible(d.reference.path, (d.data() as Map<String, dynamic>)['uid']))
             .toList();
         if (docs.isEmpty) {
           return Padding(

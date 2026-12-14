@@ -5,6 +5,7 @@
 //  ・長押しで、自分のメッセージは「消す」、ほかの人のは「通報」「ブロック」
 //  ・ブロックした人のメッセージは出さない
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../services/flagged_content.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -247,7 +248,7 @@ class _EventTalkPageState extends State<EventTalkPage> {
           if (!snap.hasData) return const Center(child: CircularProgressIndicator());
           final msgs = <_Msg>[
             for (final d in snap.data!.docs)
-              if (!blocked.contains(d.data()['uid']))
+              if (!blocked.contains(d.data()['uid']) && FlaggedContent.instance.visible(d.reference.path, d.data()['uid']))
                 _Msg(
                   d.id,
                   (d.data()['uid'] as String?) ?? '',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/flagged_content.dart';
 import '../services/blocked_users.dart';
 import '../widgets/motion.dart';
 import '../services/content_filter.dart';
@@ -69,6 +70,7 @@ Future<void> _reportLostPost(BuildContext context, String postId, String targetU
   if (reason == null) return;
   final myUid = FirebaseAuth.instance.currentUser?.uid;
   if (myUid == null) return;
+  await FlaggedContent.report('lostPets/$postId');
   await FirebaseFirestore.instance.collection('reports').add({
     'type': 'lostPet',
     'reporterId': myUid,
@@ -382,6 +384,7 @@ class _LostPetPageState extends State<LostPetPage> {
                 // ブロックした人の迷子情報は出さない
                 var docs = snapshot.data!.docs
                     .where((d) => !BlockedUsers.instance.isBlocked((d.data() as Map<String, dynamic>)['uid']))
+                    .where((d) => FlaggedContent.instance.visible(d.reference.path, (d.data() as Map<String, dynamic>)['uid']))
                     .toList();
                 if (_filter == 'urgent') {
                   docs = docs.where((d) => (d.data() as Map<String, dynamic>)['urgent'] == true).toList();

@@ -4,6 +4,7 @@
 // ・いちばん上にイベントのカードを大きく出す（11/25 社長「メインのイベントを大きく、真ん中に」）
 // ・長押しで「通報」「この人をブロック」。自分の投稿は「消す」
 import 'dart:async';
+import '../services/flagged_content.dart';
 import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -1113,7 +1114,10 @@ class _HirobaRoomPageState extends State<HirobaRoomPage> {
                 return ValueListenableBuilder<Set<String>>(
                   valueListenable: BlockedUsers.instance.ids,
                   builder: (context, blocked, _) {
-                    final docs = snap.data!.docs.where((d) => !blocked.contains(d.data()['uid'])).toList();
+                    final docs = snap.data!.docs
+                        .where((d) => !blocked.contains(d.data()['uid']))
+                        .where((d) => FlaggedContent.instance.visible(d.reference.path, d.data()['uid']))
+                        .toList();
                     int ms(QueryDocumentSnapshot<Map<String, dynamic>> d) {
                       final t = d.data()['createdAt'];
                       return t is Timestamp ? t.millisecondsSinceEpoch : 8640000000000000;

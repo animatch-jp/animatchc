@@ -7,6 +7,7 @@
 //   ・会うイベントには「安心のしるし」（はじめて歓迎・1人参加OK・見学だけOK・少人数・話さなくてOK・動物はお留守番）
 // アプリの中のイベントは hiroba_data.dart の予定表から毎週自動でひらく（写真大会・チャレンジ・話しあい会・お祭り）
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../services/flagged_content.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
@@ -46,6 +47,7 @@ Future<List<Map<String, dynamic>>> loadMeetEvents({int limit = 40}) async {
   final now = DateTime.now();
   return snap.docs.map((d) => {'id': d.id, ...d.data()}).where((e) {
     if (BlockedUsers.instance.isBlocked(e['organizerUid'])) return false;
+    if (!FlaggedContent.instance.visible('events/${e['id']}', e['organizerUid'])) return false;
     final end = e['endDate'];
     return end is! Timestamp || end.toDate().isAfter(now);
   }).toList();
@@ -363,6 +365,7 @@ class TodayFlyer extends StatelessWidget {
       builder: (context, snap) {
         final docs = (snap.data?.docs ?? const [])
             .where((d) => !BlockedUsers.instance.isBlocked(d.data()['uid']))
+            .where((d) => FlaggedContent.instance.visible(d.reference.path, d.data()['uid']))
             .toList();
         int ms(QueryDocumentSnapshot<Map<String, dynamic>> d) {
           final t = d.data()['createdAt'];

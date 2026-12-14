@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/flagged_content.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -50,6 +51,8 @@ try {
 final myUid = FirebaseAuth.instance.currentUser?.uid;
 // 保存する項目は、これまでと同じにする（Firestoreのルールに合わせるため）。
 // 投稿の通報では、どの投稿かを comment の先頭に書いておく。
+// 投稿の通報なら、通報した人の数を数える（3人でかくれる）
+if (widget.contentRef != null) await FlaggedContent.report(widget.contentRef!);
 await FirebaseFirestore.instance.collection('reports').add({
 'type': 'user',
 'reporterId': myUid,

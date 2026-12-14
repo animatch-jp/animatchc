@@ -1,4 +1,5 @@
 import 'org_posts.dart';
+import '../services/flagged_content.dart';
 import '../feature_flags.dart';
 import 'package:flutter/material.dart';
 import '../services/tab_reselect.dart';
@@ -499,6 +500,7 @@ class _TimelineList extends StatelessWidget {
                         for (final d in docsOf(lostSnap)) {
                           final data = d.data() as Map<String, dynamic>;
                           if (BlockedUsers.instance.isBlocked(data['uid'])) continue;
+                          if (!FlaggedContent.instance.visible(d.reference.path, data['uid'])) continue;
                           items.add(_itemOf('lost', d.id, data));
                         }
                         for (final d in docsOf(volSnap)) {
@@ -1772,6 +1774,7 @@ class _LostListState extends State<_LostList> {
             final myUid = FirebaseAuth.instance.currentUser?.uid;
             var docs = snapshot.data!.docs
                 .where((d) => !BlockedUsers.instance.isBlocked((d.data() as Map<String, dynamic>)['uid']))
+                .where((d) => FlaggedContent.instance.visible(d.reference.path, (d.data() as Map<String, dynamic>)['uid']))
                 .toList();
             if (_filter == 'urgent') {
               docs = docs.where((d) => (d.data() as Map<String, dynamic>)['urgent'] == true).toList();

@@ -335,6 +335,45 @@ service cloud.firestore {
         && request.resource.data.days.size() <= 3000;
       allow delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
     }
+    // 通報がたまった投稿を、運営が見るまで自動でかくす（2026-12-15 社長「荒れないように」）
+    // flags/{key}：key は投稿の場所の / を __ にしたもの。count は通報した人の数。3人以上で hidden になる。
+    // 同じ人は1回だけ（flags/{key}/by/{uid} があるかで確かめる）。だれが通報したかは、本人と運営しか読めない。
+    // 運営が「問題なし」にしたら cleared になり、もう自動ではかくれない。
+    function flagDoc(key) {
+      return /databases/$(database)/documents/flags/$(key);
+    }
+    function flagByDoc(key) {
+      return /databases/$(database)/documents/flags/$(key)/by/$(request.auth.uid);
+    }
+    function flagNewByMe(key) {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && !exists(flagByDoc(key)) && existsAfter(flagByDoc(key));
+    }
+    match /flags/{key} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && key.matches('^[A-Za-z0-9_-]{3,400}$')
+        && request.resource.data.keys().hasOnly(['count', 'hidden', 'updatedAt'])
+        && request.resource.data.count == 1
+        && request.resource.data.hidden == false
+        && request.resource.data.updatedAt == request.time
+        && flagNewByMe(key);
+      allow update: if isAdmin() || (request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'hidden', 'updatedAt'])
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.hidden == (request.resource.data.count >= 3 && !resource.data.get('cleared', false))
+        && request.resource.data.updatedAt == request.time
+        && flagNewByMe(key));
+      allow delete: if isAdmin();
+      match /by/{uid} {
+        allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+        allow create: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time
+          && getAfter(flagDoc(key)).data.count
+             == (exists(flagDoc(key)) ? get(flagDoc(key)).data.count + 1 : 1);
+        allow update, delete: if isAdmin();
+      }
+    }
     match /reports/{reportId} {
       allow read: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
       // 通報する人は自分の名前でだけ。文字数の上限つき

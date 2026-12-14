@@ -1,4 +1,5 @@
 import 'profile_page.dart';
+import '../services/flagged_content.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -310,6 +311,7 @@ class _QuestionBoardPreview extends StatelessWidget {
                 return Column(
                   children: snapshot.data!.docs
                       .where((d) => !BlockedUsers.instance.isBlocked((d.data() as Map<String, dynamic>)['uid']))
+                      .where((d) => FlaggedContent.instance.visible(d.reference.path, (d.data() as Map<String, dynamic>)['uid']))
                       .map((doc) {
                     final data = doc.data() as Map<String, dynamic>;
                     return Container(

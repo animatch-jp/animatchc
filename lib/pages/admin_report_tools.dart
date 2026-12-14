@@ -4,6 +4,7 @@
 // ・ユーザーを開く・一時停止（UserActionButtons）
 // ・同じ相手への通報が多いときの印（HotBadge）、未対応の数（ReportSummary）
 import 'package:flutter/material.dart';
+import '../services/flagged_content.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/age_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -390,6 +391,7 @@ class ReportedContentCard extends StatelessWidget {
               if (title != null && title.isNotEmpty)
                 Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: _brown)),
               Text(body, style: const TextStyle(fontSize: 13, height: 1.5, color: _brown)),
+              _FlagStatus(path: path, reportId: reportId),
               const SizedBox(height: 10),
               Row(
                 children: [
@@ -418,6 +420,61 @@ class ReportedContentCard extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+// 通報がたまって、自動でかくれているか。運営が「問題なし」にすると、もとにもどる
+class _FlagStatus extends StatelessWidget {
+  final String path;
+  final String? reportId;
+  const _FlagStatus({required this.path, this.reportId});
+
+  @override
+  Widget build(BuildContext context) {
+    final ref = FirebaseFirestore.instance.collection('flags').doc(FlaggedContent.keyOf(path));
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: ref.snapshots(),
+      builder: (context, snap) {
+        final f = snap.data?.data();
+        if (f == null) return const SizedBox.shrink();
+        final n = (f['count'] as num?)?.toInt() ?? 0;
+        final hidden = f['hidden'] == true;
+        final cleared = f['cleared'] == true;
+        return Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Row(children: [
+            Icon(hidden ? Icons.visibility_off : Icons.flag_outlined,
+                size: 16, color: hidden ? Colors.red : Colors.grey),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                hidden
+                    ? '$n人が通報。みんなの画面から自動でかくれています'
+                    : cleared
+                        ? '$n人が通報。問題なしにしてあります'
+                        : '$n人が通報（${FlaggedContent.threshold}人でかくれます）',
+                style: TextStyle(fontSize: 12, color: hidden ? Colors.red : Colors.grey[700]),
+              ),
+            ),
+            if (hidden)
+              TextButton(
+                onPressed: () async {
+                  try {
+                    await ref.update({'cleared': true, 'hidden': false});
+                    await logReportAction(reportId, 'clear_flag');
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('もどせませんでした')));
+                    }
+                  }
+                },
+                child: const Text('問題なし（もどす）'),
+              ),
+          ]),
+        );
+      },
     );
   }
 }
@@ -518,6 +575,7 @@ const Map<String, String> _actionLabels = {
   'suspend': '一時停止した',
   'unsuspend': '一時停止を解除した',
   'delete_user': '退会させた',
+  'clear_flag': '問題なしにして、もどした',
 };
 
 // 通報ごとに「いつ・何をしたか」を残す

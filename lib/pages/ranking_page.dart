@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../services/flagged_content.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -160,6 +161,7 @@ class _WeeklyRankingViewState extends State<WeeklyRankingView>
     final list = docs
         .where((d) => _inGroup(d.data()))
         .where((d) => !BlockedUsers.instance.isBlocked(d.data()['uid']))
+        .where((d) => FlaggedContent.instance.visible(d.reference.path, d.data()['uid']))
         .map((d) => _Entry(d.id, d.data(), _score(d.data())))
         .toList();
     list.sort((a, b) {

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../services/flagged_content.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -521,6 +522,7 @@ class _LatestOrgPostsState extends State<LatestOrgPosts> {
         if (!snap.hasData) return const SizedBox.shrink();
         final docs = snap.data!.docs
             .where((d) => !BlockedUsers.instance.isBlocked(d.data()['orgId']))
+            .where((d) => FlaggedContent.instance.visible(d.reference.path, d.data()['orgId']))
             .toList();
         if (docs.isEmpty) return const SizedBox.shrink();
         return Column(

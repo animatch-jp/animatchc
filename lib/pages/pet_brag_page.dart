@@ -1,4 +1,5 @@
 import 'event_hub_page.dart' show TodayFlyer;
+import '../services/flagged_content.dart';
 import 'hiroba_data.dart' show liveOnlineEvents, upcomingOnlineEvents;
 import 'dart:math' as math;
 import '../widgets/animaru_loading.dart';
@@ -625,6 +626,7 @@ class _PetBragListState extends State<_PetBragList> {
     final myUid = FirebaseAuth.instance.currentUser?.uid;
     if (myUid == null) return;
 
+    await FlaggedContent.report('petBrags/$postId');
     await FirebaseFirestore.instance.collection('reports').add({
       'type': 'petBrag',
       'reporterId': myUid,
@@ -680,6 +682,7 @@ class _PetBragListState extends State<_PetBragList> {
             var docs = snapshot.data!.docs
                 .where((d) => !BlockedUsers.instance
                     .isBlocked((d.data() as Map<String, dynamic>)['uid']))
+                .where((d) => FlaggedContent.instance.visible(d.reference.path, (d.data() as Map<String, dynamic>)['uid']))
                 .toList();
             if (_animalFilter != null) {
               docs = docs
@@ -945,6 +948,7 @@ class _CommentList extends StatelessWidget {
     final myUid = FirebaseAuth.instance.currentUser?.uid;
     if (myUid == null) return;
 
+    await FlaggedContent.report('petBrags/$postId/comments/$commentId');
     await FirebaseFirestore.instance.collection('reports').add({
       'type': 'comment',
       'reporterId': myUid,
@@ -988,6 +992,7 @@ class _CommentList extends StatelessWidget {
         final docs = snapshot.data!.docs
             .where((d) => !BlockedUsers.instance
                 .isBlocked((d.data() as Map<String, dynamic>)['uid']))
+            .where((d) => FlaggedContent.instance.visible(d.reference.path, (d.data() as Map<String, dynamic>)['uid']))
             .toList();
         if (docs.isEmpty) {
           return Padding(
@@ -1258,6 +1263,7 @@ class _RecommendedListState extends State<_RecommendedList> {
     final myUid = FirebaseAuth.instance.currentUser?.uid;
     if (myUid == null) return;
 
+    await FlaggedContent.report('petBrags/$postId');
     await FirebaseFirestore.instance.collection('reports').add({
       'type': 'petBrag',
       'reporterId': myUid,
@@ -1299,6 +1305,7 @@ class _RecommendedListState extends State<_RecommendedList> {
         final docs = snapshot.data!.docs
             .where((d) => !BlockedUsers.instance
                 .isBlocked((d.data() as Map<String, dynamic>)['uid']))
+            .where((d) => FlaggedContent.instance.visible(d.reference.path, (d.data() as Map<String, dynamic>)['uid']))
             .toList();
         final docsById = {for (final d in docs) d.id: d};
 
@@ -2303,6 +2310,7 @@ class _MonthlyBestList extends StatelessWidget {
         var docs = snapshot.data!.docs
             .where((d) => !BlockedUsers.instance
                 .isBlocked((d.data() as Map<String, dynamic>)['uid']))
+            .where((d) => FlaggedContent.instance.visible(d.reference.path, (d.data() as Map<String, dynamic>)['uid']))
             .toList();
         docs.sort((a, b) {
           final aVotes = (a.data() as Map<String, dynamic>)['voteCount'] ?? 0;

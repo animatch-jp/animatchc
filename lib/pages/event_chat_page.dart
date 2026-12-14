@@ -1,4 +1,5 @@
 import 'event_extras.dart' show PetOwnerAvatar, PetOwnerName;
+import '../services/flagged_content.dart';
 import 'dart:async';
 import '../widgets/animaru_loading.dart';
 import '../services/content_filter.dart';
@@ -891,6 +892,7 @@ class _EventChatPageState extends State<EventChatPage> {
                 }
                 final messages = snapshot.data!.docs
                     .where((m) => !BlockedUsers.instance.isBlocked(m.data()['senderUid']))
+                    .where((m) => FlaggedContent.instance.visible(m.reference.path, m.data()['senderUid']))
                     .toList();
                 if (messages.isEmpty) {
                   return const Center(
@@ -1287,7 +1289,8 @@ class _EventAlbumPage extends StatelessWidget {
               .where((d) =>
                   d.data()['type'] == 'image' &&
                   (d.data()['imageUrl'] as String? ?? '').isNotEmpty &&
-                  !BlockedUsers.instance.isBlocked(d.data()['senderUid']))
+                  !BlockedUsers.instance.isBlocked(d.data()['senderUid']) &&
+                  FlaggedContent.instance.visible(d.reference.path, d.data()['senderUid']))
               .toList();
           if (photos.isEmpty) {
             return Center(
