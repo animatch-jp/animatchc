@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+<defs>
+ <radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1e3a12" stop-opacity=".34"/><stop offset="1" stop-color="#1e3a12" stop-opacity="0"/></radialGradient>
+ <linearGradient id="dome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd0c8"/><stop offset=".6" stop-color="#3fa39b"/><stop offset="1" stop-color="#2c7d77"/></linearGradient>
+ <linearGradient id="pil" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcd6cc"/></linearGradient>
+ <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe6d6"/><stop offset="1" stop-color="#d3c6ae"/></linearGradient>
+</defs>
+<ellipse cx="156" cy="262" rx="140" ry="26" fill="url(#sh)"/>
+<!-- 床 -->
+<ellipse cx="150" cy="250" rx="122" ry="34" fill="#b9ab96"/>
+<ellipse cx="150" cy="242" rx="122" ry="34" fill="url(#floor)"/>
+<path d="M28 242 Q150 290 272 242 L272 250 Q150 298 28 250Z" fill="#a89a84"/>
+<!-- 階段 -->
+<path d="M126 272 H174 L180 284 H120Z" fill="#cfc2ad"/><path d="M120 284 H180 L184 292 H116Z" fill="#bdb09a"/>
+<!-- 奥の柱 -->
+<g fill="url(#pil)"><rect x="80" y="132" width="9" height="94" rx="3"/><rect x="146" y="124" width="9" height="96" rx="3"/><rect x="211" y="132" width="9" height="94" rx="3"/></g>
+<!-- 手すり（奥） -->
+<path d="M84 196 Q150 176 216 196" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/>
+<!-- 前の柱 -->
+<g fill="url(#pil)"><rect x="40" y="140" width="11" height="106" rx="3"/><rect x="104" y="150" width="11" height="112" rx="3"/><rect x="186" y="150" width="11" height="112" rx="3"/><rect x="250" y="140" width="11" height="106" rx="3"/></g>
+<!-- 手すり（前） -->
+<path d="M46 214 Q76 226 109 230 M191 230 Q226 226 255 214" stroke="#fff" stroke-width="5" fill="none"/>
+<g stroke="#fff" stroke-width="2.4"><path d="M62 220V240M78 224V244M94 228V248M206 228V248M222 224V244M238 220V240"/></g>
+<!-- 屋根 -->
+<path d="M24 142 Q150 178 276 142 L268 128 Q150 160 32 128Z" fill="#2c7d77"/>
+<path d="M32 130 Q40 40 150 22 Q260 40 268 130 Q150 162 32 130Z" fill="url(#dome)"/>
+<path d="M60 128 Q70 56 150 30 M100 142 Q110 60 150 26 M200 142 Q190 60 150 26 M240 128 Q230 56 150 30" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none"/>
+<path d="M24 142 q14 16 28 4 q14 18 30 8 q16 18 34 10 q17 16 34 10 q17 16 34 -2 q16 18 34 -10 q16 18 30 -8 q14 16 28 -4Z" fill="#fff"/>
+<path d="M60 70 Q90 40 130 32" stroke="#fff" stroke-opacity=".5" stroke-width="7" fill="none" stroke-linecap="round"/>
+<!-- てっぺん -->
+<circle cx="150" cy="20" r="7" fill="#ffd23f"/><path d="M150 14V-4" stroke="#6b4528" stroke-width="2.4"/><path d="M150 -4 L170 2 L150 8Z" fill="#ff7a59"/>
+<!-- 明かりの線 -->
+<path d="M36 150 Q74 172 108 166 M112 168 Q150 182 188 168 M192 166 Q226 172 264 150" stroke="#5a4636" stroke-width="1" fill="none"/>
+<g><circle cx="54" cy="161" r="3.4" fill="#ffd23f"/><circle cx="80" cy="168" r="3.4" fill="#ff8fb0"/><circle cx="130" cy="175" r="3.4" fill="#ffd23f"/><circle cx="170" cy="175" r="3.4" fill="#8fd0ff"/><circle cx="220" cy="168" r="3.4" fill="#ff8fb0"/><circle cx="246" cy="161" r="3.4" fill="#ffd23f"/></g>
+</svg>
