@@ -109,7 +109,7 @@ const ribbons = [
 Ribbon ribbonOf(String? id) => ribbons.firstWhere((r) => r.id == id, orElse: () => ribbons.first);
 
 const helloPhrases = ['こんにちは🐾', 'かわいいね', 'なかよくしてね', 'またね👋', 'おつかれさま'];
-const sayPhrases = ['こんにちは🐾', 'いい天気だね', 'かわいいね', 'おさんぽ中', 'なかよくしてね', 'またね👋', 'おつかれさま'];
+const sayPhrases = ['肉球タッチ', 'こんにちは🐾', 'いい天気だね', 'かわいいね', 'おさんぽ中', 'なかよくしてね', 'またね👋', 'おつかれさま'];
 
 // 動物ごとのエリア（生き物に合った場所）
 const _areaNames = {

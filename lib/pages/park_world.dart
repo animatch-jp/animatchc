@@ -164,8 +164,13 @@ class _ParkWorldState extends State<_ParkWorld> with SingleTickerProviderStateMi
   // じぶん
   double _meS = 0, _mePauseUntil = 0;
   Offset _mePos = const Offset(450, 1800), _meVel = const Offset(0, -1);
-  // すれちがい
+  // すれちがい（12/18 社長「マッチングアプリみたいにせず、動物好きが押したくなる作りに」）
+  //  ・カードはペットが主役（飼い主の顔は出さない）。ハートではなく「肉球タッチ」
+  //  ・出会った子は「すれちがい帳」にたまる（上のバーの本のマーク）
   final Map<String, double> _metAt = {};
+  final Map<String, _Visitor> _book = {};
+  final Set<String> _touched = {};
+  double _touchAt = -10, _bookPopAt = -10;
   _Walker? _cardOf;
   double _cardAt = -10, _heartAt = -10;
   Offset _heartPos = Offset.zero;
@@ -282,13 +287,15 @@ class _ParkWorldState extends State<_ParkWorld> with SingleTickerProviderStateMi
           _mePauseUntil = _t + 1.3;
           _cardOf = w;
           _cardAt = _t;
+          if (!_book.containsKey(w.v.id)) _bookPopAt = _t;
+          _book[w.v.id] = w.v;
           _heartAt = _t;
           _heartPos = Offset.lerp(w.pos, _mePos, .5)!;
         }
       }
     }
     _walkers.removeWhere((k, _) => !ids.contains(k));
-    if (_cardOf != null && _t - _cardAt > 6) _cardOf = null;
+    if (_cardOf != null && _t - _cardAt > (_touched.contains(_cardOf!.v.id) ? 3.5 : 7)) _cardOf = null;
   }
 
   Offset _rightOf(Offset p, Offset v, double side) {
@@ -347,6 +354,97 @@ class _ParkWorldState extends State<_ParkWorld> with SingleTickerProviderStateMi
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => _NameTagSheet(doc: d, me: _meV, myUid: widget.uid),
+    );
+  }
+
+  Future<void> _touch(_Walker w) async {
+    if (_touched.contains(w.v.id)) return;
+    setState(() {
+      _touched.add(w.v.id);
+      _touchAt = _t;
+      _cardAt = _t - 2; // 少しのあいだ出しておく
+      w.pauseUntil = _t + 1.2;
+    });
+    final uid = widget.uid;
+    if (widget.preview || uid == null || _meV == null) return;
+    try {
+      // 相手の画面では、うちの子の上に「肉球タッチ」のふきだしが出る
+      await _userDoc(uid).update({
+        'park.say': '肉球タッチ',
+        'park.sayAt': FieldValue.serverTimestamp(),
+        'park.to': w.v.id,
+        'park.updatedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      debugPrint('肉球タッチのエラー: $e');
+    }
+  }
+
+  void _openBook() {
+    final list = _book.values.toList().reversed.toList();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFFFFFDF9),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Center(child: Container(width: 44, height: 5, decoration: BoxDecoration(color: const Color(0xFFDDD2C6), borderRadius: BorderRadius.circular(3)))),
+            const SizedBox(height: 14),
+            Row(children: [
+              const Icon(Icons.menu_book_rounded, color: _orange, size: 22),
+              const SizedBox(width: 8),
+              const Text('すれちがい帳', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: _ink)),
+              const Spacer(),
+              Text('きょう ${list.length}匹', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: _orange)),
+            ]),
+            const SizedBox(height: 14),
+            if (list.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  for (var i = 0; i < 4; i++)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFE6DCCF), width: 2)),
+                        child: const Icon(Icons.pets, color: Color(0xFFE6DCCF)),
+                      ),
+                    ),
+                ]),
+              )
+            else
+              Wrap(spacing: 14, runSpacing: 14, children: [
+                for (final v in list)
+                  SizedBox(
+                    width: 66,
+                    child: Column(children: [
+                      Stack(clipBehavior: Clip.none, children: [
+                        _round(v.data()['petImage'] as String?, 62, const Color(0xFFF3E9DD)),
+                        if (_touched.contains(v.id))
+                          Positioned(
+                            right: -4,
+                            bottom: -2,
+                            child: Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(color: _orange, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+                              child: const Icon(Icons.pets, size: 13, color: Colors.white),
+                            ),
+                          ),
+                      ]),
+                      const SizedBox(height: 5),
+                      Text(v.data()['petName'] as String? ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _ink)),
+                    ]),
+                  ),
+              ]),
+          ]),
+        ),
+      ),
     );
   }
 
@@ -479,6 +577,23 @@ class _ParkWorldState extends State<_ParkWorld> with SingleTickerProviderStateMi
             child: Row(children: [
               const Text('どうぶつ公園', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: _ink)),
               const Spacer(),
+              GestureDetector(
+                onTap: _openBook,
+                child: Transform.scale(
+                  scale: 1 + .25 * math.max(0.0, 1 - (_t - _bookPopAt) / .5),
+                  child: Container(
+                    height: 36,
+                    margin: const EdgeInsets.only(right: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 11),
+                    decoration: BoxDecoration(color: const Color(0xFFF1F6EA), borderRadius: BorderRadius.circular(18)),
+                    child: Row(children: [
+                      const Icon(Icons.menu_book_rounded, size: 17, color: Color(0xFF4E8A3A)),
+                      const SizedBox(width: 5),
+                      Text('${_book.length}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF4E8A3A))),
+                    ]),
+                  ),
+                ),
+              ),
               Container(
                 height: 36,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -546,44 +661,64 @@ class _ParkWorldState extends State<_ParkWorld> with SingleTickerProviderStateMi
 
   Widget _meetCard(_Walker w) {
     final d = w.v.data();
-    final owner = d['ownerImage'] as String?;
     final pet = d['petImage'] as String?;
+    final animal = d['animal'] as String?;
+    final done = _touched.contains(w.v.id);
+    final k = done ? ((_t - _touchAt) / .6).clamp(0.0, 1.0) : 0.0;
     return GestureDetector(
       onTap: () => _openTag(w.v),
       child: Container(
         height: 104,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.only(left: 14, right: 12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
           boxShadow: const [BoxShadow(color: Color(0x38000000), blurRadius: 30, offset: Offset(0, 10))],
         ),
         child: Row(children: [
-          SizedBox(
-            width: 88,
-            height: 72,
-            child: Stack(children: [
-              Positioned(left: 0, top: 0, child: _round(owner, 56, w.shirt)),
-              Positioned(left: 34, top: 20, child: _round(pet, 50, _orange)),
-            ]),
-          ),
+          _round(pet, 70, const Color(0xFFF3E9DD)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(d['petName'] as String? ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: _ink)),
-              const SizedBox(height: 3),
+              const SizedBox(height: 4),
               Row(children: [
-                const Icon(Icons.pets, size: 14, color: _orange),
-                const SizedBox(width: 5),
-                Text('すれちがい', style: TextStyle(fontSize: 13, color: Colors.grey[600])),
+                if (animal != null) ...[
+                  _chip(animal, const Color(0xFFF1F6EA), const Color(0xFF4E8A3A)),
+                  const SizedBox(width: 6),
+                ],
+                Icon(Icons.pets, size: 13, color: Colors.grey[500]),
+                const SizedBox(width: 3),
+                Text('すれちがい', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
               ]),
             ]),
           ),
-          Container(
-            width: 52,
-            height: 52,
-            decoration: const BoxDecoration(color: Color(0xFFFF7A59), shape: BoxShape.circle),
-            child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 26),
+          // 肉球タッチ
+          GestureDetector(
+            onTap: () => _touch(w),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              width: 74,
+              height: 74,
+              decoration: BoxDecoration(
+                color: done ? const Color(0xFFFFF1EA) : const Color(0xFFFF8A5B),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Stack(alignment: Alignment.center, children: [
+                if (done)
+                  // 2つの肉球が、まんなかで合わさる
+                  ...[
+                    Transform.translate(offset: Offset(-14 * (1 - k), -6), child: Transform.rotate(angle: .5, child: const Icon(Icons.pets, size: 26, color: _orange))),
+                    Transform.translate(offset: Offset(14 * (1 - k), 6), child: Transform.rotate(angle: -2.6, child: const Icon(Icons.pets, size: 26, color: Color(0xFFE0663D)))),
+                  ]
+                else
+                  const Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.pets, size: 28, color: Colors.white),
+                    SizedBox(height: 2),
+                    Text('タッチ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.white)),
+                  ]),
+              ]),
+            ),
           ),
         ]),
       ),
@@ -696,13 +831,20 @@ class _WorldPainter extends CustomPainter {
     for (final it in items) {
       it.$2();
     }
-    // ハート
-    final k = 1 - (st._t - st._heartAt) / 1.4;
-    if (k > 0 && k <= 1) {
-      final hp = Offset(st._heartPos.dx, st._heartPos.dy * _wK - 100 - (1 - k) * 26);
-      _heart(c, hp, 1.4 + (1 - k) * .5, k.clamp(0.0, 1.0));
-      _heart(c, hp + Offset(-20, 14 - (1 - k) * 12), .8, (k * .8).clamp(0.0, 1.0));
+    // すれちがった所に、小さな肉球がふわっと出る（タッチすると、もっと出る）
+    void paws(double t0, int n, double size) {
+      final k = (st._t - t0) / 1.6;
+      if (k < 0 || k > 1) return;
+      for (var i = 0; i < n; i++) {
+        final a = -math.pi / 2 + (i - (n - 1) / 2) * .45;
+        final r = 30 + k * 46;
+        final p = Offset(st._heartPos.dx, st._heartPos.dy * _wK - 70) + Offset(math.cos(a) * r, math.sin(a) * r * .8);
+        _paw(c, p, size * (1 - k * .3), (1 - k).clamp(0.0, 1.0), i.isEven ? const Color(0xFFFF8A5B) : const Color(0xFFFFB199));
+      }
     }
+
+    paws(st._heartAt, 3, .9);
+    paws(st._touchAt, 6, 1.15);
     c.restore();
   }
 
@@ -848,15 +990,15 @@ class _WorldPainter extends CustomPainter {
     }
   }
 
-  void _heart(Canvas c, Offset p, double s, double a) {
+  void _paw(Canvas c, Offset p, double s, double a, Color col) {
+    final paint = Paint()..color = col.withOpacity(a);
     c.save();
     c.translate(p.dx, p.dy);
     c.scale(s, s);
-    final path = Path()
-      ..moveTo(0, 6)
-      ..cubicTo(-14, -4, -8, -16, 0, -8)
-      ..cubicTo(8, -16, 14, -4, 0, 6);
-    c.drawPath(path, Paint()..color = Color.fromRGBO(255, 107, 139, a));
+    c.drawOval(Rect.fromCenter(center: const Offset(0, 4), width: 14, height: 11), paint);
+    for (final o in const [Offset(-8, -4), Offset(-3, -9), Offset(3, -9), Offset(8, -4)]) {
+      c.drawOval(Rect.fromCenter(center: o, width: 5.4, height: 6.4), paint);
+    }
     c.restore();
   }
 
