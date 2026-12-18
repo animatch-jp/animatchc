@@ -214,6 +214,7 @@ class _ParkWorldState extends State<_ParkWorld> with SingleTickerProviderStateMi
     _last = now;
     if (dt > 0.1) dt = 0.1;
     if (!mounted) return;
+    if (_world == null) return; // 絵が出るまで、入口で待つ
     _t += dt;
     _step(dt);
     setState(() {});
