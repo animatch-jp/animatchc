@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../widgets/art.dart';
 import '../services/flagged_content.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -290,7 +291,7 @@ class _WeeklyRankingViewState extends State<WeeklyRankingView>
                 angle: (_bob.value - 0.5) * 0.25,
                 child: child,
               ),
-              child: const Text('🏆', style: TextStyle(fontSize: 38)),
+              child: ArtIcon('🏆', size: 38),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -427,7 +428,7 @@ class _WeeklyRankingViewState extends State<WeeklyRankingView>
                   ],
                 ),
               ),
-              const Text('👑', style: TextStyle(fontSize: 26)),
+              ArtIcon('👑', size: 26),
             ],
           ),
         ),
@@ -562,7 +563,7 @@ class _Podium extends StatelessWidget {
                                 child: Transform.rotate(
                                     angle: (bob.value - 0.5) * 0.2, child: child),
                               ),
-                              child: const Text('👑', style: TextStyle(fontSize: 28)),
+                              child: ArtIcon('👑', size: 28),
                             ),
                           _Avatar(
                             url: e.imageUrl,

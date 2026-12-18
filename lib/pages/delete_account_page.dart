@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'login_page.dart';
@@ -363,7 +364,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               border: Border.all(color: Colors.red[300]!)),
           child: Column(
             children: [
-              const Text('🥹', style: TextStyle(fontSize: 48)),
+              ArtIcon('🥹', size: 48),
               const SizedBox(height: 12),
               const Text('寂しいです...',
                   style: TextStyle(
@@ -454,7 +455,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const SizedBox(height: 40),
-        const Text('🐾', style: TextStyle(fontSize: 72)),
+        ArtIcon('🐾', size: 72),
         const SizedBox(height: 20),
         const Text('アカウントを削除しました',
             style: TextStyle(

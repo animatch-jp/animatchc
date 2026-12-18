@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import '../services/blocked_users.dart';
 import '../widgets/motion.dart';
 import '../widgets/animaru_loading.dart';
@@ -272,7 +273,7 @@ class _NotificationPageState extends State<NotificationPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('🔔', style: TextStyle(fontSize: 64)),
+            ArtIcon('🔔', size: 64),
             SizedBox(height: 16),
             Text('まだ通知がありません',
                 style: TextStyle(

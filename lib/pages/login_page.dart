@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import '../feature_flags.dart';
 import '../widgets/login_help.dart';
 import 'package:flutter/services.dart';
@@ -278,7 +279,7 @@ Widget build(BuildContext context) {
                     height: 100,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => const Center(
-                      child: Text('🐾', style: TextStyle(fontSize: 48)),
+                      child: ArtIcon('🐾', size: 48),
                     ),
                   ),
                 ),

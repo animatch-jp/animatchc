@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/art.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -259,7 +260,7 @@ class _OrganizationChatListPageState extends State<OrganizationChatListPage>
       decoration: BoxDecoration(
           color: const Color(0xFFE8845A).withOpacity(0.1),
           borderRadius: BorderRadius.circular(14)),
-      child: const Center(child: Text('🐾', style: TextStyle(fontSize: 24))),
+      child: const Center(child: ArtIcon('🐾', size: 24)),
     );
   }
 

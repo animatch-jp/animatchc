@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import '../services/flagged_content.dart';
 import '../services/blocked_users.dart';
 import '../widgets/motion.dart';
@@ -116,7 +117,7 @@ void showLostPetDetail(BuildContext context, Map<String, dynamic> data, String p
                 width: double.infinity,
                 height: 280,
                 color: const Color(0xFF3498DB).withOpacity(0.1),
-                child: Center(child: Text(data['emoji'] ?? '🐾', style: const TextStyle(fontSize: 60))),
+                child: Center(child: ArtIcon(data['emoji'] ?? '🐾', size: 60)),
               ),
             ),
             Padding(
@@ -434,7 +435,7 @@ class _LostPetPageState extends State<LostPetPage> {
                                     : Container(
                                   width: 80, height: 80,
                                   color: const Color(0xFF3498DB).withOpacity(0.1),
-                                  child: Center(child: Text(data['emoji'] ?? '🐾', style: const TextStyle(fontSize: 32))),
+                                  child: Center(child: ArtIcon(data['emoji'] ?? '🐾', size: 32)),
                                 ),
                               ),
                               const SizedBox(width: 12),

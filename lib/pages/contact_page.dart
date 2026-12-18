@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import '../feature_flags.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -84,7 +85,7 @@ class _ContactPageState extends State<ContactPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('🙏', style: TextStyle(fontSize: 72)),
+              ArtIcon('🙏', size: 72),
               const SizedBox(height: 20),
               const Text('お問い合わせを受け付けました',
                   style: TextStyle(fontSize: 20,

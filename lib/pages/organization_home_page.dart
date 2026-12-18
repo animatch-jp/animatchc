@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/art.dart';
 import '../widgets/animaru_loading.dart';
 import '../services/content_filter.dart';
 import 'package:flutter/material.dart';
@@ -351,8 +352,7 @@ class _OrganizationHomePageState extends State<OrganizationHomePage> {
                 shape: BoxShape.circle,
               ),
               child: Center(
-                child: Text(hasWork ? '📬' : '✅',
-                    style: const TextStyle(fontSize: 22)),
+                child: ArtIcon(hasWork ? '📬' : '✅', size: 22),
               ),
             ),
             const SizedBox(width: 14),
@@ -530,7 +530,7 @@ class _OrganizationHomePageState extends State<OrganizationHomePage> {
                     borderRadius: BorderRadius.circular(16)),
                 child: const Row(
                   children: [
-                    Text('🐾', style: TextStyle(fontSize: 24)),
+                    ArtIcon('🐾', size: 24),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text('里親募集を投稿する',
@@ -557,7 +557,7 @@ class _OrganizationHomePageState extends State<OrganizationHomePage> {
                     borderRadius: BorderRadius.circular(16)),
                 child: const Row(
                   children: [
-                    Text('🤝', style: TextStyle(fontSize: 24)),
+                    ArtIcon('🤝', size: 24),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text('ボランティア募集を投稿する',
@@ -584,7 +584,7 @@ class _OrganizationHomePageState extends State<OrganizationHomePage> {
                     borderRadius: BorderRadius.circular(16)),
                 child: const Row(
                   children: [
-                    Text('🔍', style: TextStyle(fontSize: 24)),
+                    ArtIcon('🔍', size: 24),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text('迷子情報を見る・投稿する',

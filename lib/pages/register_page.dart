@@ -1,4 +1,5 @@
 import 'profile_setup_page.dart';
+import '../widgets/art.dart';
 import '../widgets/signup_decor.dart';
 import '../widgets/animaru.dart';
 import '../widgets/animaru_guide.dart';
@@ -197,7 +198,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       child: Image.asset('assets/images/app_icon.png',
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => const Center(
-                          child: Text('🐾', style: TextStyle(fontSize: 36)),
+                          child: ArtIcon('🐾', size: 36),
                         ),
                       ),
                     ),

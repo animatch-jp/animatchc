@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import '../widgets/login_help.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -198,7 +199,7 @@ class _OrganizationLoginPageState extends State<OrganizationLoginPage> {
         child: AutofillGroup(child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('🏢', style: TextStyle(fontSize: 48)),
+            ArtIcon('🏢', size: 48),
             const SizedBox(height: 16),
             const Text('団体・保護主アカウント',
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),

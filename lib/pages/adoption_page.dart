@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import '../services/blocked_users.dart';
 import '../widgets/motion.dart';
 import '../widgets/verified_org_mark.dart';
@@ -33,7 +34,7 @@ void showAdoptionDetail(BuildContext context, Map<String, dynamic> data) {
                 width: double.infinity,
                 height: 300,
                 color: Colors.orange[50],
-                child: const Center(child: Text('🐾', style: TextStyle(fontSize: 60))),
+                child: const Center(child: ArtIcon('🐾', size: 60)),
               ),
             ),
             Padding(
@@ -208,7 +209,7 @@ class AdoptionPage extends StatelessWidget {
                           height: 220,
                           color: Colors.orange[50],
                           child: const Center(
-                              child: Text('🐾', style: TextStyle(fontSize: 60))),
+                              child: ArtIcon('🐾', size: 60)),
                         ),
                       ),
                       Padding(

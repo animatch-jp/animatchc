@@ -1,4 +1,5 @@
 import 'org_posts.dart';
+import '../widgets/art.dart';
 import '../services/flagged_content.dart';
 import '../feature_flags.dart';
 import 'package:flutter/material.dart';
@@ -1295,7 +1296,7 @@ padding: const EdgeInsets.all(20),
 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
 child: Column(
 children: [
-const Text('🔍', style: TextStyle(fontSize: 26)),
+ArtIcon('🔍', size: 26),
 const SizedBox(height: 8),
 Text(
 areaFilter != null
@@ -1499,7 +1500,7 @@ Widget build(BuildContext context) {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('✅', style: TextStyle(fontSize: 40)),
+          ArtIcon('✅', size: 40),
           const SizedBox(height: 12),
           const Text('すでにこの病院にタグを付けています', style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 20),

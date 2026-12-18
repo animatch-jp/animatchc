@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/art.dart';
 import 'package:flutter/material.dart';
 import '../services/tab_reselect.dart';
 import '../services/blocked_users.dart';
@@ -307,7 +308,7 @@ class _ChatListPageState extends State<ChatListPage>
       decoration: BoxDecoration(
           color: const Color(0xFF2D6A4F).withOpacity(0.1),
           borderRadius: BorderRadius.circular(14)),
-      child: const Center(child: Text('🏢', style: TextStyle(fontSize: 26))),
+      child: const Center(child: ArtIcon('🏢', size: 26)),
     );
   }
 
@@ -455,7 +456,7 @@ class _ChatListPageState extends State<ChatListPage>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('🏢', style: TextStyle(fontSize: 52)),
+            ArtIcon('🏢', size: 52),
             SizedBox(height: 12),
             Text('団体とのやり取りはありません',
                 style: TextStyle(color: Colors.grey, fontSize: 15)),
@@ -482,7 +483,7 @@ class _ChatListPageState extends State<ChatListPage>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('👥', style: TextStyle(fontSize: 52)),
+            ArtIcon('👥', size: 52),
             SizedBox(height: 12),
             Text('参加中のイベントがありません',
                 style: TextStyle(color: Colors.grey, fontSize: 15)),

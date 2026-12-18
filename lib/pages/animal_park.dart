@@ -9,6 +9,7 @@
 //
 // データ：users/{uid} の park（今日の名札・位置・ふきだし・あいさつの相手）。いまのルールのままで動く
 import 'dart:async';
+import '../widgets/art.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -1073,7 +1074,7 @@ class _ParkScenePageState extends State<_ParkScenePage> with SingleTickerProvide
                 ),
                 child: _cloudinary(img)
                     ? null
-                    : Center(child: Text((d['emoji'] as String?) ?? '🐾', style: const TextStyle(fontSize: 24))),
+                    : Center(child: ArtIcon((d['emoji'] as String?) ?? '🐾', size: 24)),
               ),
               Positioned(
                 right: -3,
@@ -1437,7 +1438,7 @@ class _ReceptionSheetState extends State<_ReceptionSheet> {
                 border: Border.all(color: selected ? _orange : Colors.transparent, width: 3),
                 image: _cloudinary(image) ? DecorationImage(image: NetworkImage(image!), fit: BoxFit.cover) : null,
               ),
-              child: _cloudinary(image) ? null : Center(child: Text(emoji ?? '🐾', style: const TextStyle(fontSize: 26))),
+              child: _cloudinary(image) ? null : Center(child: ArtIcon(emoji ?? '🐾', size: 26)),
             ),
             const SizedBox(height: 4),
             Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: _ink)),
@@ -1525,7 +1526,7 @@ class _NameTagSheetState extends State<_NameTagSheet> {
               border: Border.all(color: ribbon.color, width: 5),
               image: _cloudinary(img) ? DecorationImage(image: NetworkImage(img!), fit: BoxFit.cover) : null,
             ),
-            child: _cloudinary(img) ? null : Center(child: Text((d['emoji'] as String?) ?? '🐾', style: const TextStyle(fontSize: 44))),
+            child: _cloudinary(img) ? null : Center(child: ArtIcon((d['emoji'] as String?) ?? '🐾', size: 44)),
           ),
           const SizedBox(height: 10),
           Text((d['petName'] as String?) ?? '', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: _ink)),

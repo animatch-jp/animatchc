@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import '../services/flagged_content.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -119,7 +120,7 @@ Widget build(BuildContext context) {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('🙏', style: TextStyle(fontSize: 72)),
+            ArtIcon('🙏', size: 72),
             const SizedBox(height: 20),
             const Text('通報を受け付けました',
                 style: TextStyle(fontSize: 22,

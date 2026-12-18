@@ -7,6 +7,7 @@
 //   ・会うイベントには「安心のしるし」（はじめて歓迎・1人参加OK・見学だけOK・少人数・話さなくてOK・動物はお留守番）
 // アプリの中のイベントは hiroba_data.dart の予定表から毎週自動でひらく（写真大会・チャレンジ・話しあい会・お祭り）
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../widgets/art.dart';
 import '../services/flagged_content.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -574,7 +575,7 @@ class _MeetBoardPageState extends State<MeetBoardPage> {
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
                     child: const Column(children: [
-                      Text('🗺️', style: TextStyle(fontSize: 40)),
+                      ArtIcon('🗺️', size: 40),
                       SizedBox(height: 6),
                       Text('いま募集中の会はありません', style: TextStyle(fontWeight: FontWeight.w900, color: _brown)),
                       SizedBox(height: 4),
@@ -749,7 +750,7 @@ class MeetEventTile extends StatelessWidget {
         height: 64,
         color: _orange.withValues(alpha: 0.1),
         alignment: Alignment.center,
-        child: const Text('🐾', style: TextStyle(fontSize: 28)),
+        child: ArtIcon('🐾', size: 28),
       );
 }
 
@@ -892,7 +893,7 @@ class _AnimalGroupPageState extends State<AnimalGroupPage> {
                         height: 52,
                         alignment: Alignment.center,
                         decoration: const BoxDecoration(color: Color(0xFFFFEFE6), shape: BoxShape.circle),
-                        child: const Text('💬', style: TextStyle(fontSize: 26)),
+                        child: ArtIcon('💬', size: 26),
                       ),
                       const SizedBox(width: 12),
                       Expanded(

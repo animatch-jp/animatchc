@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import 'first_steps.dart' show FirstSteps;
 import '../widgets/animaru_loading.dart';
 import '../widgets/signup_decor.dart';
@@ -220,8 +221,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                                 _profileImageUrl!,
                                 fit: BoxFit.cover,
                                 width: 100, height: 100))
-                                : const Center(child: Text('🐾',
-                                style: TextStyle(fontSize: 40))),
+                                : const Center(child: ArtIcon('🐾', size: 40)),
                           ),
                           Positioned(
                             right: 0, bottom: 0,

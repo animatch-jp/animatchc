@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import 'first_steps.dart';
 import '../widgets/animaru_loading.dart';
 import '../services/content_filter.dart';
@@ -200,9 +201,7 @@ class _ProfileSetupPage3State extends State<ProfileSetupPage3> {
                                 height: 56,
                                 color: const Color(0xFFFFE0D0),
                                 child: const Center(
-                                    child: Text('🐾',
-                                        style: TextStyle(
-                                            fontSize: 28)))),
+                                    child: ArtIcon('🐾', size: 28))),
                           ),
                           const SizedBox(width: 12),
                           Expanded(

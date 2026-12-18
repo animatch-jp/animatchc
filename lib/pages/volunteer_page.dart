@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import '../services/blocked_users.dart';
 import '../widgets/motion.dart';
 import '../widgets/verified_org_mark.dart';
@@ -83,7 +84,7 @@ class VolunteerPage extends StatelessWidget {
                           height: 200,
                           color: const Color(0xFFE8845A).withOpacity(0.1),
                           child: const Center(
-                              child: Text('🤝', style: TextStyle(fontSize: 60))),
+                              child: ArtIcon('🤝', size: 60)),
                         ),
                       ),
                       Padding(
@@ -152,7 +153,7 @@ class VolunteerPage extends StatelessWidget {
                   width: double.infinity,
                   height: 260,
                   color: const Color(0xFFE8845A).withOpacity(0.1),
-                  child: const Center(child: Text('🤝', style: TextStyle(fontSize: 60))),
+                  child: const Center(child: ArtIcon('🤝', size: 60)),
                 ),
               ),
               Padding(

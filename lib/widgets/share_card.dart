@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+import 'art.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -210,7 +211,7 @@ class _CardFace extends StatelessWidget {
                     WidgetsBinding.instance.addPostFrameCallback((_) => onImageReady());
                     return Container(
                       color: color.withOpacity(0.15),
-                      child: const Center(child: Text('🐾', style: TextStyle(fontSize: 60))),
+                      child: const Center(child: ArtIcon('🐾', size: 60)),
                     );
                   },
                 ),

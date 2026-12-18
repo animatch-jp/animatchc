@@ -1,4 +1,5 @@
 import 'event_hub_page.dart' show TodayFlyer;
+import '../widgets/art.dart';
 import '../services/flagged_content.dart';
 import 'hiroba_data.dart' show liveOnlineEvents, upcomingOnlineEvents;
 import 'dart:math' as math;
@@ -80,7 +81,7 @@ void showPostDetail(BuildContext context, String postId) {
                             width: double.infinity,
                             height: 280,
                             color: Colors.orange[50],
-                            child: const Center(child: Text('🐾', style: TextStyle(fontSize: 60))),
+                            child: const Center(child: ArtIcon('🐾', size: 60)),
                           ),
                         ),
                         Padding(
@@ -760,14 +761,14 @@ class _PetBragListState extends State<_PetBragList> {
                                 height: 260,
                                 color: Colors.orange[50],
                                 child: const Center(
-                                    child: Text('🐾', style: TextStyle(fontSize: 60))),
+                                    child: ArtIcon('🐾', size: 60)),
                               ))
                               : Container(
                             width: double.infinity,
                             height: 260,
                             color: Colors.orange[50],
                             child: const Center(
-                                child: Text('🐾', style: TextStyle(fontSize: 60))),
+                                child: ArtIcon('🐾', size: 60)),
                           ),
                         ),
                         Padding(
@@ -1382,7 +1383,7 @@ class _RecommendedListState extends State<_RecommendedList> {
                         height: 260,
                         color: Colors.orange[50],
                         child: const Center(
-                            child: Text('🐾', style: TextStyle(fontSize: 60))),
+                            child: ArtIcon('🐾', size: 60)),
                       ),
                     ),
                     Padding(
@@ -2545,7 +2546,7 @@ class _MyPostsList extends StatelessWidget {
                         height: 220,
                         color: Colors.orange[50],
                         child: const Center(
-                            child: Text('🐾', style: TextStyle(fontSize: 60))),
+                            child: ArtIcon('🐾', size: 60)),
                       ),
                     ),
                     Padding(

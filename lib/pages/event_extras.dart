@@ -7,6 +7,7 @@
 // データは自分の users/{uid}.evt に書く（いまのルールのままで書ける）
 //   evt.joined.{key}・evt.badges.{key}・evt.done.{key}・evt.rsvp.{key}・evt.omikuji・evt.rally.{key}
 import 'dart:async';
+import '../widgets/art.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -503,7 +504,7 @@ class _OmikujiCardState extends State<OmikujiCard> with SingleTickerProviderStat
                       child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text('おみくじ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
                         SizedBox(height: 8),
-                        Text('🐾', style: TextStyle(fontSize: 28)),
+                        ArtIcon('🐾', size: 28),
                       ]),
                     ),
                   ),
@@ -832,7 +833,7 @@ class BadgeShelf extends StatelessWidget {
                 border: Border.all(color: Colors.white, width: 3),
                 boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
               ),
-              child: Text('${(e.value as Map)['emoji'] ?? '🏅'}', style: const TextStyle(fontSize: 26)),
+              child: ArtIcon((e.value as Map)['emoji'] as String? ?? '🏅', size: 26),
             ),
             const SizedBox(height: 4),
             Text('${(e.value as Map)['name'] ?? ''}',

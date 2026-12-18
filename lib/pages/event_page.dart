@@ -1,4 +1,5 @@
 import '../services/cloudinary_service.dart';
+import '../widgets/art.dart';
 import '../services/flagged_content.dart';
 import '../widgets/animaru_loading.dart';
 import '../services/content_filter.dart';
@@ -1156,7 +1157,7 @@ class _EventPageState extends State<EventPage> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Center(
-                      child: Text('🐾', style: TextStyle(fontSize: 36)),
+                      child: ArtIcon('🐾', size: 36),
                     ),
                   ),
                 const SizedBox(width: 12),
@@ -1289,7 +1290,7 @@ class _EventPageState extends State<EventPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('📋', style: TextStyle(fontSize: 64)),
+                  ArtIcon('📋', size: 64),
                   const SizedBox(height: 16),
                   const Text('イベントがありません',
                       style: TextStyle(

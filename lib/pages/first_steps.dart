@@ -5,6 +5,7 @@
 // 3. はじめましての列：ホームのいちばん上に、はじめて投稿した子が並ぶ。みんなが最初の反応を送れる
 // 4. 明日の約束：反応が届いたらお知らせしていいかを聞き、明日のお題を見せて終わる
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -429,7 +430,7 @@ class _FirstPhotoPageState extends State<FirstPhotoPage> {
                   : _imageUrl == null
                       ? const Center(
                           child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          Text('📷', style: TextStyle(fontSize: 44)),
+                          ArtIcon('📷', size: 44),
                           SizedBox(height: 6),
                           Text('写真をえらぶ', style: TextStyle(color: _brown, fontWeight: FontWeight.bold)),
                         ]))
@@ -478,7 +479,7 @@ class _FirstPhotoPageState extends State<FirstPhotoPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
       children: [
-        const Text('はじめましての子に、🐾を送ってみよう',
+        const Text('はじめましての子に、気持ちを送ってみよう',
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: _brown)),
         const SizedBox(height: 6),
         Text('写真を押すと、「かわいい」「おもしろい」「癒される」を送れます。送られた人は、とてもうれしいです',
@@ -519,7 +520,7 @@ class _AfterFirstPost extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
       children: [
-        const Center(child: Text('🎉', style: TextStyle(fontSize: 64))),
+        const Center(child: ArtIcon('🎉', size: 64)),
         const SizedBox(height: 10),
         const Center(
           child: Text('みんなに見せました！',
@@ -679,7 +680,7 @@ class _FaceTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(18),
               child: img.isEmpty
                   ? Container(width: size, height: size, color: Colors.white,
-                      child: const Center(child: Text('🐾', style: TextStyle(fontSize: 30))))
+                      child: const Center(child: ArtIcon('🐾', size: 30)))
                   : Image.network(img, width: size, height: size, fit: BoxFit.cover),
             ),
             if (votes == 0)

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'root_page.dart';
@@ -332,7 +333,7 @@ Widget build(BuildContext context) {
                           : Container(
                           width: 56, height: 56,
                           color: Colors.orange[50],
-                          child: const Center(child: Text('🐾', style: TextStyle(fontSize: 28)))),
+                          child: const Center(child: ArtIcon('🐾', size: 28))),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

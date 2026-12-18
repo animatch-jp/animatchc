@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'pet_records.dart';
@@ -151,7 +152,7 @@ child: widget.petImageUrl != null && widget.petImageUrl!.isNotEmpty
 ? ClipOval(
 child: Image.network(widget.petImageUrl!,
 width: 100, height: 100, fit: BoxFit.cover))
-: const Center(child: Text('🐾', style: TextStyle(fontSize: 44))),
+: const Center(child: ArtIcon('🐾', size: 44)),
 ),
 const SizedBox(height: 12),
 Text(widget.petName,
@@ -395,7 +396,7 @@ style: const TextStyle(fontSize: 11, color: Color(0xFFE8845A))),
                   ? Image.network(imageUrl, fit: BoxFit.cover)
                   : Container(
                   color: Colors.orange[50],
-                  child: const Center(child: Text('🐾', style: TextStyle(fontSize: 32)))),
+                  child: const Center(child: ArtIcon('🐾', size: 32))),
             ),
           );
         },

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../widgets/art.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -155,7 +156,7 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text('🐾', style: TextStyle(fontSize: 30)),
+                                ArtIcon('🐾', size: 30),
                                 SizedBox(width: 10),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,

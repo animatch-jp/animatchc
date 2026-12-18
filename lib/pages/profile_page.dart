@@ -1,4 +1,5 @@
 import 'pet_detail_page.dart';
+import '../widgets/art.dart';
 import '../widgets/animaru_loading.dart';
 import '../services/content_filter.dart';
 import 'edit_profile_page.dart';
@@ -371,8 +372,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               child: Image.network(imageUrl!,
                                   width: 80, height: 80,
                                   fit: BoxFit.cover))
-                              : const Center(child: Text('🐾',
-                              style: TextStyle(fontSize: 36))),
+                              : const Center(child: ArtIcon('🐾', size: 36)),
                         ),
                         Positioned(
                           right: 0, bottom: 0,
@@ -817,8 +817,7 @@ class _AddPetSheetState extends State<_AddPetSheet> {
                         child: Image.network(_imageUrl!,
                             width: 80, height: 80,
                             fit: BoxFit.cover))
-                        : const Center(child: Text('🐾',
-                        style: TextStyle(fontSize: 36))),
+                        : const Center(child: ArtIcon('🐾', size: 36)),
                   ),
                   Positioned(
                     right: 0, bottom: 0,

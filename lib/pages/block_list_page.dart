@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import '../widgets/animaru_loading.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -171,7 +172,7 @@ class _BlockListPageState extends State<BlockListPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('🚫', style: TextStyle(fontSize: 64)),
+            ArtIcon('🚫', size: 64),
             SizedBox(height: 16),
             Text('ブロックしているユーザーはいません',
                 style: TextStyle(
@@ -202,8 +203,7 @@ class _BlockListPageState extends State<BlockListPage> {
                       .withOpacity(0.1),
                   shape: BoxShape.circle),
               child: const Center(
-                  child: Text('🐾',
-                      style: TextStyle(fontSize: 24))),
+                  child: ArtIcon('🐾', size: 24)),
             ),
             // 押すと、その人・団体・病院のページを見られる（ブロックしたままでも見られる）
             onTap: () => _open(user),

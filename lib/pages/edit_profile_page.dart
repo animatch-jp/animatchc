@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/art.dart';
 import '../services/private_account.dart';
 import '../widgets/animaru_loading.dart';
 import '../services/content_filter.dart';
@@ -438,9 +439,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             fit: BoxFit.cover,
                           ))
                           : const Center(
-                          child: Text('🐾',
-                              style:
-                              TextStyle(fontSize: 40))),
+                          child: ArtIcon('🐾', size: 40)),
                     ),
                     Positioned(
                       right: 0, bottom: 0,
