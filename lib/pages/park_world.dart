@@ -268,8 +268,8 @@ class _ParkWorldState extends State<_ParkWorld> with SingleTickerProviderStateMi
         w.walking = !still;
       }
       final s = w.s0 + w.dir * _speed * (still ? 0 : (_t - w.lost));
-      final (p, v) = _wLoop.at(s);
-      final vel = v * w.dir.toDouble();
+      final (p, tan) = _wLoop.at(s);
+      final vel = tan * w.dir.toDouble();
       w.pos = _rightOf(p, vel, 1);
       w.vel = vel;
       // すれちがい
