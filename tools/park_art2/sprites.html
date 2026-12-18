@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+body{margin:0;background:transparent;font-family:"Noto Sans CJK JP",sans-serif}
+svg{display:block}
+.s{display:inline-block;margin:10px;background:transparent}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2f5fc"/><stop offset=".55" stop-color="#aedbef"/><stop offset="1" stop-color="#88c4e1"/></linearGradient>
+  <linearGradient id="glassD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe2f2"/><stop offset="1" stop-color="#6fa9c8"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99566"/><stop offset="1" stop-color="#a8774c"/></linearGradient>
+  <linearGradient id="woodD" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c6c43"/><stop offset="1" stop-color="#86592f"/></linearGradient>
+  <radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1e3a12" stop-opacity=".34"/><stop offset="1" stop-color="#1e3a12" stop-opacity="0"/></radialGradient>
+  <linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece8e1"/></linearGradient>
+  <linearGradient id="whiteS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9d3c9"/><stop offset="1" stop-color="#c9c2b6"/></linearGradient>
+  <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3d9c8"/><stop offset="1" stop-color="#c7b9a2"/></linearGradient>
+  <linearGradient id="water" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfeaf8"/><stop offset="1" stop-color="#5fb2d8"/></linearGradient>
+  <radialGradient id="leafG" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#9ad67e"/><stop offset=".55" stop-color="#62b052"/><stop offset="1" stop-color="#3f8a3c"/></radialGradient>
+  <radialGradient id="leafP" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffe3ec"/><stop offset=".55" stop-color="#f7b3c9"/><stop offset="1" stop-color="#e48aa8"/></radialGradient>
+  <radialGradient id="leafO" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffd48f"/><stop offset=".55" stop-color="#f2a04a"/><stop offset="1" stop-color="#d27a2c"/></radialGradient>
+  <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d6140"/><stop offset="1" stop-color="#6b4528"/></linearGradient>
+  <pattern id="stripeR" width="28" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#e8574f"/><rect x="14" width="14" height="10" fill="#fff7f0"/></pattern>
+  <pattern id="stripeT" width="28" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#3fa39b"/><rect x="14" width="14" height="10" fill="#f6fbf9"/></pattern>
+  <pattern id="stripeO" width="28" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#f39a3c"/><rect x="14" width="14" height="10" fill="#fff7ea"/></pattern>
+  <pattern id="stripeB" width="28" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#4f8fe0"/><rect x="14" width="14" height="10" fill="#f5f9ff"/></pattern>
+  <pattern id="plank" width="10" height="9" patternUnits="userSpaceOnUse"><path d="M0 8.5H10" stroke="#000" stroke-opacity=".08" stroke-width="1"/></pattern>
+  <pattern id="brick" width="18" height="10" patternUnits="userSpaceOnUse"><path d="M0 9.5H18M9 0V5M0 5H18M0 5V10M18 5V10" stroke="#000" stroke-opacity=".07" stroke-width="1"/></pattern>
+</defs></svg>
+
+<!-- ===== 写真スタジオ ===== anchor 210,300 -->
+<svg class="s" id="studio" viewBox="0 0 420 340" width="420" height="340">
+ <ellipse cx="215" cy="304" rx="200" ry="26" fill="url(#sh)"/>
+ <!-- 横 -->
+ <path d="M320 300 L376 266 L376 150 L320 184 Z" fill="url(#whiteS)"/>
+ <path d="M330 290 L366 268 L366 200 L330 222 Z" fill="url(#glassD)"/>
+ <!-- 正面 -->
+ <rect x="80" y="184" width="240" height="116" fill="url(#white)"/>
+ <!-- 屋根（平ら） -->
+ <path d="M72 184 L328 184 L384 150 L128 150 Z" fill="#8e9aa6"/>
+ <path d="M72 184 L328 184 L328 192 L72 192 Z" fill="#6f7b88"/><path d="M328 184 L384 150 L384 158 L328 192 Z" fill="#5f6a76"/>
+ <path d="M96 176 L312 176 L356 150 L140 150 Z" fill="#a3aeb9"/>
+ <!-- 大きなガラス -->
+ <rect x="96" y="204" width="150" height="86" rx="4" fill="#4c5a66"/>
+ <rect x="100" y="208" width="142" height="78" rx="2" fill="url(#glass)"/>
+ <path d="M147 208V286M195 208V286" stroke="#4c5a66" stroke-width="3"/>
+ <path d="M106 212 L130 212 L106 250 Z M154 212 L166 212 L154 232 Z" fill="#fff" opacity=".55"/>
+ <!-- ガラスの中：背景の布とライト -->
+ <rect x="200" y="226" width="40" height="60" fill="#f6d36b" opacity=".55"/>
+ <path d="M116 286 L116 246 M108 246 L124 238" stroke="#3d3a36" stroke-width="2"/><path d="M112 236 L128 230 L130 240 L114 246Z" fill="#fff" opacity=".9"/>
+ <!-- ドア -->
+ <rect x="262" y="226" width="40" height="70" rx="3" fill="#4c5a66"/><rect x="266" y="230" width="32" height="62" rx="2" fill="url(#glassD)"/><rect x="292" y="256" width="3" height="12" rx="1.5" fill="#e9eef2"/>
+ <!-- 土台 -->
+ <rect x="76" y="296" width="248" height="8" rx="2" fill="#b8b2a6"/><path d="M324 304 L380 270 L380 262 L324 296Z" fill="#a39d91"/>
+ <!-- カメラの看板（屋根の上） -->
+ <g transform="translate(176 96)">
+  <rect x="0" y="16" width="70" height="44" rx="10" fill="#2f2a24"/><rect x="10" y="8" width="18" height="12" rx="3" fill="#2f2a24"/>
+  <circle cx="35" cy="38" r="15" fill="#fff"/><circle cx="35" cy="38" r="10" fill="#4c5a66"/><circle cx="35" cy="38" r="5" fill="#88c4e1"/><circle cx="31" cy="34" r="2.5" fill="#fff"/>
+  <circle cx="58" cy="26" r="4" fill="#ff7a59"/>
+  <path d="M20 60 L20 76 M50 60 L50 76" stroke="#3d3a36" stroke-width="3"/>
+ </g>
+ <!-- 写真のパネル -->
+ <g transform="translate(40 250)"><path d="M10 52 L18 20 M26 52 L18 20" stroke="#7a5234" stroke-width="2.4"/><rect x="0" y="0" width="36" height="30" rx="3" fill="#fff" stroke="#e5ddd0"/><rect x="4" y="4" width="28" height="18" fill="#f7c37a"/><circle cx="18" cy="13" r="6" fill="#c98c4f"/><path d="M13 9l2-4 2 4M19 9l2-4 2 4" fill="#c98c4f"/></g>
+ <!-- 鉢 -->
+ <g transform="translate(248 290)"><path d="M0 0H12L10 12H2Z" fill="#8e9aa6"/><path d="M6 0 C-4 -12 2 -26 6 -30 C10 -26 16 -12 6 0Z" fill="#4f9a43"/></g>
+</svg>
+
+<!-- ===== 屋台 ===== anchor 90,190 -->
+<svg class="s" id="stall" viewBox="0 0 190 210" width="190" height="210">
+ <ellipse cx="96" cy="190" rx="86" ry="14" fill="url(#sh)"/>
+ <!-- 台 -->
+ <path d="M150 186 L176 170 L176 120 L150 136Z" fill="url(#woodD)"/>
+ <rect x="26" y="136" width="124" height="50" fill="url(#wood)"/><rect x="26" y="136" width="124" height="50" fill="url(#plank)"/>
+ <path d="M20 136 L152 136 L180 120 L48 120Z" fill="#e2b98a"/><path d="M20 136 L152 136 L152 142 L20 142Z" fill="#b8865a"/>
+ <!-- 台の上の品物 -->
+ <g><ellipse cx="50" cy="128" rx="12" ry="5" fill="#4f8fe0"/><ellipse cx="50" cy="126" rx="8" ry="3" fill="#c98c4f"/>
+  <rect x="70" y="108" width="18" height="22" rx="3" fill="#ffd23f"/><rect x="72" y="113" width="14" height="6" fill="#fff" opacity=".8"/>
+  <rect x="92" y="112" width="16" height="18" rx="3" fill="#7cc49a"/><rect x="94" y="117" width="12" height="5" fill="#fff" opacity=".8"/>
+  <path d="M116 126 q6-10 12 0 q6-10 12 0 q-12 8 -24 0z" fill="#f2e2c4" stroke="#d8c39c"/></g>
+ <!-- 柱 -->
+ <rect x="28" y="64" width="6" height="74" fill="#7a5234"/><rect x="142" y="64" width="6" height="74" fill="#7a5234"/><path d="M168 48 L172 46 L172 124 L168 126Z" fill="#6b4528"/>
+ <!-- 日よけ -->
+ <path d="M18 60 L158 60 L186 42 L46 42Z" fill="url(#STRIPE)"/>
+ <path d="M18 60 L158 60 L186 42 L46 42Z" fill="#000" opacity=".08"/>
+ <path d="M18 60 H158 V74 H18Z" fill="url(#STRIPE)"/>
+ <path d="M18 74 q7 9 14 0 q7 9 14 0 q7 9 14 0 q7 9 14 0 q7 9 14 0 q7 9 14 0 q7 9 14 0 q7 9 14 0 q7 9 14 0 q7 9 14 0z" fill="url(#STRIPE)"/>
+ <path d="M158 60 L186 42 L186 56 L158 74Z" fill="url(#STRIPE)" opacity=".85"/><path d="M158 60 L186 42 L186 56 L158 74Z" fill="#000" opacity=".15"/>
+ <!-- ちょうちん -->
+ <g><path d="M40 82V88M88 82V88M136 82V88" stroke="#5a4636"/><ellipse cx="40" cy="95" rx="7" ry="8" fill="#ffb347"/><ellipse cx="88" cy="95" rx="7" ry="8" fill="#ff7a59"/><ellipse cx="136" cy="95" rx="7" ry="8" fill="#ffb347"/>
+ <g fill="#fff" opacity=".5"><ellipse cx="38" cy="92" rx="2" ry="3"/><ellipse cx="86" cy="92" rx="2" ry="3"/><ellipse cx="134" cy="92" rx="2" ry="3"/></g></g>
+</svg>
+
+<!-- ===== 相談テント ===== anchor 130,250 -->
+<svg class="s" id="tent" viewBox="0 0 260 280" width="260" height="280">
+ <ellipse cx="132" cy="252" rx="118" ry="20" fill="url(#sh)"/>
+ <!-- 下の壁 -->
+ <path d="M30 186 Q130 214 230 186 L230 238 Q130 262 30 238Z" fill="#f7f3ec"/>
+ <path d="M30 186 Q130 214 230 186 L230 238 Q130 262 30 238Z" fill="url(#plank)" opacity=".5"/>
+ <path d="M170 204 Q200 200 230 186 L230 238 Q200 248 170 252Z" fill="#000" opacity=".07"/>
+ <!-- 入口（開いている） -->
+ <path d="M106 252 L112 206 Q130 196 148 206 L154 252 Q130 256 106 252Z" fill="#ffe7b8"/>
+ <path d="M112 206 Q130 196 148 206 L150 220 Q130 212 110 220Z" fill="#ffd48a"/>
+ <path d="M100 252 L108 200 L120 204 L114 254Z" fill="#3b7ac9"/><path d="M160 252 L152 200 L140 204 L146 254Z" fill="#3b7ac9"/>
+ <!-- 中のいす -->
+ <rect x="122" y="232" width="16" height="10" rx="2" fill="#c98c4f"/>
+ <!-- 屋根：しま -->
+ <g>
+  <path d="M130 40 L18 184 Q130 214 242 184Z" fill="#f6f9ff"/>
+  <path d="M130 40 L18 184 Q38 192 58 196Z" fill="#4f8fe0"/>
+  <path d="M130 40 L80 201 Q100 204 118 205Z" fill="#4f8fe0"/>
+  <path d="M130 40 L142 205 Q162 204 182 201Z" fill="#4f8fe0"/>
+  <path d="M130 40 L204 196 Q224 192 242 184Z" fill="#4f8fe0"/>
+  <path d="M130 40 L242 184 Q210 196 170 202Z" fill="#000" opacity=".1"/>
+ </g>
+ <!-- ふちの波 -->
+ <path d="M18 184 q10 14 20 4 q10 14 21 6 q10 14 21 6 q11 13 22 5 q11 12 22 2 q11 12 22 -2 q11 12 22 -5 q10 13 21 -6 q10 13 21 -6 q10 13 20 -4 Z" fill="#3b7ac9"/>
+ <!-- 旗 -->
+ <path d="M130 40 V10" stroke="#6b4528" stroke-width="3"/><path d="M130 10 L156 16 L130 24Z" fill="#ffd23f"/>
+ <!-- 吹き出しの看板 -->
+ <g transform="translate(186 120)"><path d="M0 0 h44 a8 8 0 0 1 8 8 v20 a8 8 0 0 1 -8 8 h-26 l-8 8 l-2 -8 h-8 a8 8 0 0 1 -8 -8 v-20 a8 8 0 0 1 8 -8z" fill="#fff" stroke="#e5ddd0"/><circle cx="12" cy="18" r="3" fill="#4f8fe0"/><circle cx="26" cy="18" r="3" fill="#4f8fe0"/><circle cx="40" cy="18" r="3" fill="#4f8fe0"/></g>
+</svg>
+
+<!-- ===== 案内所 ===== anchor 120,220 -->
+<svg class="s" id="info" viewBox="0 0 250 240" width="250" height="240">
+ <ellipse cx="126" cy="222" rx="112" ry="16" fill="url(#sh)"/>
+ <path d="M170 218 L210 194 L210 116 L170 140Z" fill="#e3d6be"/>
+ <rect x="56" y="140" width="114" height="78" fill="#fdf8ee"/><rect x="56" y="140" width="114" height="78" fill="url(#plank)"/>
+ <!-- 窓口 -->
+ <rect x="68" y="154" width="90" height="36" rx="3" fill="#3a8c57"/><rect x="72" y="158" width="82" height="28" rx="2" fill="url(#glass)"/>
+ <rect x="64" y="190" width="98" height="7" rx="2" fill="#c99566"/>
+ <!-- 中の人の形（係） -->
+ <circle cx="112" cy="170" r="6" fill="#f0c7a4"/><path d="M102 186 q10 -12 20 0z" fill="#4caf6e"/>
+ <!-- 屋根 -->
+ <path d="M44 144 L182 144 L222 120 L84 120Z" fill="#4caf6e"/>
+ <path d="M44 144 L182 144 L182 152 L44 152Z" fill="#3a8c57"/><path d="M182 144 L222 120 L222 128 L182 152Z" fill="#2f7748"/>
+ <path d="M44 152 q6 7 12 0 q6 7 12 0 q6 7 12 0 q6 7 12 0 q6 7 12 0 q6 7 12 0 q6 7 12 0 q6 7 12 0 q6 7 12 0 q6 7 12 0 q6 7 12 0 q6 7 12 0 v-2 H44Z" fill="#f6fbf9"/>
+ <!-- i の看板 -->
+ <path d="M126 120 V96" stroke="#6b4528" stroke-width="3"/><circle cx="126" cy="86" r="16" fill="#3f86d6"/><circle cx="126" cy="78" r="2.8" fill="#fff"/><rect x="123.5" y="83" width="5" height="12" rx="2" fill="#fff"/>
+ <!-- 地図の看板 -->
+ <g transform="translate(184 160)"><path d="M10 58 V26 M38 58 V26" stroke="#7a5234" stroke-width="3"/><rect x="0" y="0" width="48" height="32" rx="3" fill="#7a5234"/><rect x="3" y="3" width="42" height="26" rx="2" fill="#bfe0a3"/><path d="M8 22 Q18 6 30 16 T42 10" stroke="#ead6a4" stroke-width="3" fill="none"/><circle cx="20" cy="14" r="3" fill="#4aa3cf"/><circle cx="34" cy="20" r="2.4" fill="#ff7a59"/></g>
+ <rect x="52" y="214" width="122" height="6" rx="2" fill="#c7b9a2"/>
+</svg>
+
+<!-- ===== 企業のお店（見本） ===== anchor 140,270 -->
+<svg class="s" id="shop" viewBox="0 0 290 290" width="290" height="290">
+ <ellipse cx="146" cy="272" rx="132" ry="18" fill="url(#sh)"/>
+ <path d="M220 268 L262 242 L262 132 L220 158Z" fill="#d6cdbf"/><path d="M220 268 L262 242 L262 132 L220 158Z" fill="url(#brick)"/>
+ <rect x="50" y="158" width="170" height="110" fill="#f4ede2"/><rect x="50" y="158" width="170" height="110" fill="url(#brick)"/>
+ <!-- 屋根のふち -->
+ <path d="M42 160 L228 160 L270 134 L84 134Z" fill="#5b6b78"/><rect x="42" y="152" width="186" height="10" fill="#3e4c57"/><path d="M228 152 L270 126 L270 136 L228 162Z" fill="#33414b"/>
+ <path d="M42 152 L228 152 L270 126 L84 126Z" fill="#6c7c89"/>
+ <!-- 看板（会社の名前が入る場所） -->
+ <rect x="74" y="164" width="122" height="24" rx="6" fill="#2f2a24"/>
+ <g transform="translate(88 170)"><ellipse cx="7" cy="9" rx="8" ry="4" fill="#ffd23f"/><ellipse cx="7" cy="7" rx="5" ry="2.4" fill="#c98c4f"/></g>
+ <rect x="104" y="172" width="80" height="8" rx="4" fill="#fff" opacity=".9"/>
+ <!-- 日よけ -->
+ <path d="M54 196 H216 L222 214 H48Z" fill="url(#stripeT)"/>
+ <path d="M48 214 q7 8 14 0 q7 8 14 0 q7 8 14 0 q7 8 14 0 q7 8 14 0 q7 8 14 0 q7 8 14 0 q7 8 14 0 q7 8 14 0 q7 8 14 0 q7 8 14 0 q7 8 14 0 q4 6 6 0Z" fill="url(#stripeT)"/>
+ <!-- ショーウィンドウ -->
+ <rect x="62" y="224" width="86" height="40" rx="3" fill="#3e4c57"/><rect x="65" y="227" width="80" height="34" rx="2" fill="url(#glass)"/>
+ <g><rect x="72" y="238" width="16" height="22" rx="3" fill="#ffb347"/><rect x="74" y="244" width="12" height="6" fill="#fff" opacity=".8"/><rect x="92" y="234" width="18" height="26" rx="3" fill="#7cc49a"/><rect x="94" y="241" width="14" height="6" fill="#fff" opacity=".8"/><rect x="114" y="240" width="14" height="20" rx="3" fill="#ff8fb0"/><circle cx="136" cy="254" r="6" fill="#ffd23f"/></g>
+ <path d="M68 228 L84 228 L68 248Z" fill="#fff" opacity=".45"/>
+ <!-- ドア -->
+ <rect x="160" y="222" width="44" height="46" rx="3" fill="#3e4c57"/><rect x="164" y="226" width="36" height="42" rx="2" fill="url(#glassD)"/><rect x="194" y="244" width="3" height="10" rx="1.5" fill="#e9eef2"/>
+ <!-- のぼり -->
+ <g transform="translate(18 176)"><path d="M4 96 V0" stroke="#5a4636" stroke-width="3"/><rect x="6" y="4" width="18" height="60" fill="#3fa39b"/><circle cx="15" cy="20" r="5" fill="#fff"/><rect x="10" y="32" width="10" height="24" rx="2" fill="#fff" opacity=".85"/></g>
+ <rect x="46" y="266" width="178" height="6" rx="2" fill="#b8b2a6"/>
+</svg>
+
+<!-- ===== 入口の門 ===== anchor 160,250 -->
+<svg class="s" id="gate" viewBox="0 0 320 270" width="320" height="270">
+ <ellipse cx="160" cy="252" rx="150" ry="14" fill="url(#sh)"/>
+ <!-- 柱 -->
+ <g id="pillar"><path d="M58 250 L58 120 L82 120 L82 250Z" fill="url(#stone)"/><path d="M82 250 L92 244 L92 114 L82 120Z" fill="#b5a68e"/><path d="M52 120 L88 120 L98 114 L62 114Z" fill="#efe6d6"/><rect x="52" y="112" width="36" height="8" fill="#d9ccb6"/>
+ <g fill="#b9a68a" opacity=".6"><rect x="60" y="150" width="20" height="2"/><rect x="60" y="184" width="20" height="2"/><rect x="60" y="218" width="20" height="2"/></g>
+ <!-- 肉球のマーク -->
+ <circle cx="70" cy="138" r="9" fill="#fff8ea"/><g fill="#e0663d"><circle cx="70" cy="141" r="3.4"/><circle cx="65.5" cy="136" r="1.8"/><circle cx="70" cy="134" r="1.8"/><circle cx="74.5" cy="136" r="1.8"/></g></g>
+ <use href="#pillar" x="168"/>
+ <!-- 上のアーチ -->
+ <path d="M44 106 Q160 40 276 106 L276 92 Q160 26 44 92Z" fill="#8a5a3b"/>
+ <path d="M44 106 Q160 40 276 106 L276 112 Q160 46 44 112Z" fill="#6b4528"/>
+ <!-- 看板 -->
+ <rect x="86" y="44" width="148" height="40" rx="12" fill="#7a4d31"/><rect x="90" y="48" width="140" height="32" rx="9" fill="#fff4e2"/>
+ <text x="160" y="71" text-anchor="middle" font-size="19" font-weight="900" fill="#5a3a24" font-family="Noto Sans CJK JP">どうぶつ公園</text>
+ <!-- 花の鉢 -->
+ <g transform="translate(18 222)"><path d="M0 0H26L22 26H4Z" fill="#c56b47"/><circle cx="13" cy="-6" r="13" fill="#5aa84f"/><circle cx="6" cy="-10" r="4" fill="#ff6f91"/><circle cx="17" cy="-14" r="4" fill="#ffd23f"/><circle cx="20" cy="-4" r="4" fill="#fff"/></g>
+ <g transform="translate(276 222)"><path d="M0 0H26L22 26H4Z" fill="#c56b47"/><circle cx="13" cy="-6" r="13" fill="#5aa84f"/><circle cx="6" cy="-12" r="4" fill="#b68cff"/><circle cx="18" cy="-10" r="4" fill="#ff6f91"/><circle cx="12" cy="-2" r="4" fill="#ffd23f"/></g>
+</svg>
+
+<!-- ===== 噴水 ===== anchor 90,120 -->
+<svg class="s" id="fountain" viewBox="0 0 180 150" width="180" height="150">
+ <ellipse cx="90" cy="120" rx="82" ry="22" fill="#b5a68e"/><ellipse cx="90" cy="114" rx="82" ry="22" fill="#e3d9c8"/><ellipse cx="90" cy="114" rx="70" ry="17" fill="url(#water)"/>
+ <path d="M30 112 q8 -4 16 0 M120 118 q8 -4 16 0 M70 124 q8 -4 16 0" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/>
+ <rect x="82" y="66" width="16" height="48" fill="url(#stone)"/><ellipse cx="90" cy="66" rx="30" ry="8" fill="#e3d9c8"/><ellipse cx="90" cy="64" rx="24" ry="5" fill="url(#water)"/>
+ <path d="M90 60 C88 34 90 22 90 16 C90 22 92 34 90 60" stroke="#dff4ff" stroke-width="5" fill="none"/>
+ <g stroke="#dff4ff" stroke-width="2.4" fill="none" opacity=".95"><path d="M90 22 Q70 26 64 60"/><path d="M90 22 Q110 26 116 60"/><path d="M90 26 Q80 40 76 60"/><path d="M90 26 Q100 40 104 60"/></g>
+ <g fill="#fff"><circle cx="64" cy="62" r="2"/><circle cx="116" cy="62" r="2"/><circle cx="90" cy="14" r="2.4"/></g>
+</svg>
+
+<!-- ===== ベンチ ===== anchor 40,52 -->
+<svg class="s" id="bench" viewBox="0 0 84 60" width="84" height="60">
+ <ellipse cx="44" cy="52" rx="38" ry="6" fill="url(#sh)"/>
+ <path d="M8 34 H72 L78 30 H14Z" fill="#c99566"/><rect x="8" y="34" width="64" height="5" fill="#a8774c"/>
+ <rect x="10" y="16" width="62" height="6" rx="2" fill="#c99566"/><rect x="10" y="24" width="62" height="6" rx="2" fill="#b8865a"/>
+ <g fill="#3d3a36"><rect x="12" y="16" width="4" height="36" rx="1"/><rect x="66" y="16" width="4" height="36" rx="1"/><rect x="74" y="30" width="3" height="18"/></g>
+</svg>
+
+<!-- ===== 木 ===== anchor 60,150 -->
+<svg class="s" id="treeG" viewBox="0 0 120 160" width="120" height="160">
+ <ellipse cx="66" cy="150" rx="46" ry="10" fill="url(#sh)"/>
+ <path d="M54 150 L56 96 L66 96 L68 150 Q61 154 54 150Z" fill="url(#trunk)"/><path d="M60 110 L44 96 M62 104 L76 92" stroke="#7a5234" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="38" cy="84" r="28" fill="url(#leafG)"/><circle cx="84" cy="80" r="28" fill="url(#leafG)"/><circle cx="60" cy="54" r="36" fill="url(#leafG)"/><circle cx="62" cy="92" r="26" fill="url(#leafG)"/>
+ <g fill="#fff" opacity=".22"><circle cx="46" cy="42" r="8"/><circle cx="28" cy="74" r="5"/><circle cx="74" cy="70" r="5"/></g>
+ <g fill="#2f6e2e" opacity=".18"><path d="M40 100 q20 12 44 0 q-10 16 -44 0z"/></g>
+</svg>
+<svg class="s" id="treeP" viewBox="0 0 120 160" width="120" height="160">
+ <ellipse cx="66" cy="150" rx="46" ry="10" fill="url(#sh)"/>
+ <path d="M54 150 L56 96 L66 96 L68 150 Q61 154 54 150Z" fill="url(#trunk)"/><path d="M60 110 L44 96 M62 104 L76 92" stroke="#7a5234" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="38" cy="84" r="28" fill="url(#leafP)"/><circle cx="84" cy="80" r="28" fill="url(#leafP)"/><circle cx="60" cy="54" r="36" fill="url(#leafP)"/><circle cx="62" cy="92" r="26" fill="url(#leafP)"/>
+ <g fill="#fff" opacity=".5"><circle cx="46" cy="42" r="3"/><circle cx="30" cy="76" r="2.4"/><circle cx="76" cy="70" r="2.6"/><circle cx="66" cy="34" r="2"/><circle cx="88" cy="88" r="2"/></g>
+ <g fill="#ffd1df"><circle cx="20" cy="140" r="2"/><circle cx="98" cy="146" r="2"/><circle cx="84" cy="138" r="1.6"/></g>
+</svg>
+<svg class="s" id="treeO" viewBox="0 0 120 160" width="120" height="160">
+ <ellipse cx="66" cy="150" rx="46" ry="10" fill="url(#sh)"/>
+ <path d="M54 150 L56 96 L66 96 L68 150 Q61 154 54 150Z" fill="url(#trunk)"/>
+ <circle cx="40" cy="86" r="26" fill="url(#leafO)"/><circle cx="82" cy="82" r="26" fill="url(#leafO)"/><circle cx="60" cy="56" r="34" fill="url(#leafO)"/>
+ <g fill="#fff" opacity=".25"><circle cx="48" cy="44" r="7"/></g>
+</svg>
+<svg class="s" id="pine" viewBox="0 0 90 160" width="90" height="160">
+ <ellipse cx="50" cy="150" rx="32" ry="8" fill="url(#sh)"/>
+ <rect x="41" y="124" width="8" height="26" fill="url(#trunk)"/>
+ <path d="M45 10 L74 70 L16 70Z" fill="#3f8a4a"/><path d="M45 40 L80 104 L10 104Z" fill="#3a7f45"/><path d="M45 72 L86 134 L4 134Z" fill="#357540"/>
+ <path d="M45 10 L30 70 L16 70Z M45 40 L26 104 L10 104Z M45 72 L22 134 L4 134Z" fill="#fff" opacity=".1"/>
+ <path d="M45 10 L74 70 L60 70Z M45 40 L80 104 L64 104Z M45 72 L86 134 L68 134Z" fill="#000" opacity=".1"/>
+</svg>
+
+<!-- ===== 大きな木（みんなで育てる木） ===== anchor 150,330 -->
+<svg class="s" id="bigtree" viewBox="0 0 300 350" width="300" height="350">
+ <ellipse cx="160" cy="328" rx="120" ry="20" fill="url(#sh)"/>
+ <path d="M128 330 Q136 280 134 214 L166 214 Q164 280 176 330 Q152 338 128 330Z" fill="url(#trunk)"/>
+ <path d="M134 330 q-16 4 -24 0 M168 330 q16 4 26 0" stroke="#6b4528" stroke-width="6" stroke-linecap="round"/>
+ <path d="M148 236 L104 196 M152 228 L200 186 M150 250 L120 240" stroke="#7a5234" stroke-width="10" stroke-linecap="round"/>
+ <circle cx="82" cy="170" r="56" fill="url(#leafG)"/><circle cx="220" cy="164" r="58" fill="url(#leafG)"/><circle cx="150" cy="104" r="78" fill="url(#leafG)"/>
+ <circle cx="100" cy="92" r="46" fill="url(#leafG)"/><circle cx="204" cy="92" r="46" fill="url(#leafG)"/><circle cx="150" cy="190" r="52" fill="url(#leafG)"/>
+ <g fill="#fff" opacity=".22"><circle cx="118" cy="60" r="14"/><circle cx="72" cy="150" r="9"/><circle cx="196" cy="70" r="10"/></g>
+ <!-- 実 -->
+ <g><g fill="#ff8a65"><circle cx="90" cy="130" r="9"/><circle cx="170" cy="70" r="9"/><circle cx="230" cy="140" r="9"/><circle cx="120" cy="196" r="9"/><circle cx="196" cy="200" r="9"/><circle cx="60" cy="182" r="9"/><circle cx="150" cy="140" r="9"/></g>
+ <g fill="#fff" opacity=".6"><circle cx="87" cy="127" r="3"/><circle cx="167" cy="67" r="3"/><circle cx="227" cy="137" r="3"/><circle cx="117" cy="193" r="3"/><circle cx="193" cy="197" r="3"/><circle cx="57" cy="179" r="3"/><circle cx="147" cy="137" r="3"/></g></g>
+</svg>
+
+<!-- ===== 街灯 ===== anchor 20,92 -->
+<svg class="s" id="lamp" viewBox="0 0 40 100" width="40" height="100">
+ <ellipse cx="22" cy="94" rx="12" ry="4" fill="url(#sh)"/>
+ <rect x="18" y="20" width="4" height="74" fill="#3d3a36"/><rect x="14" y="88" width="12" height="6" rx="2" fill="#3d3a36"/>
+ <path d="M10 18 H30 L26 8 H14Z" fill="#3d3a36"/><rect x="13" y="18" width="14" height="12" rx="2" fill="#fff2c2"/><rect x="11" y="29" width="18" height="3" fill="#3d3a36"/>
+</svg>
+
+<!-- ===== どうぶつエリアの道具 ===== -->
+<svg class="s" id="hurdle" viewBox="0 0 70 50" width="70" height="50">
+ <ellipse cx="36" cy="44" rx="30" ry="5" fill="url(#sh)"/>
+ <rect x="8" y="8" width="5" height="36" rx="2" fill="#fff"/><rect x="58" y="8" width="5" height="36" rx="2" fill="#fff"/>
+ <rect x="6" y="16" width="60" height="6" rx="3" fill="url(#stripeR)"/>
+</svg>
+<svg class="s" id="tunnel" viewBox="0 0 110 70" width="110" height="70">
+ <ellipse cx="56" cy="60" rx="50" ry="7" fill="url(#sh)"/>
+ <path d="M14 58 Q14 18 56 18 Q98 18 98 58Z" fill="#4f8fe0"/><path d="M98 58 Q98 18 56 18 L64 14 Q104 14 104 54Z" fill="#3b7ac9"/>
+ <g stroke="#3b7ac9" stroke-width="2" fill="none"><path d="M26 58 Q26 26 56 26 Q86 26 86 58"/></g>
+ <ellipse cx="22" cy="44" rx="8" ry="15" fill="#22476e"/>
+</svg>
+</body></html>

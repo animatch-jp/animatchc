@@ -10,6 +10,7 @@
 // データ：users/{uid} の park（今日の名札・位置・ふきだし・あいさつの相手）。いまのルールのままで動く
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -26,6 +27,8 @@ import 'event_stage.dart';
 import 'hiroba_data.dart';
 import 'hiroba_room_page.dart';
 import 'report_page.dart';
+
+part 'park_world.dart';
 
 const _ink = Color(0xFF2B2B2B);
 const _orange = Color(0xFFFF8A5B);
@@ -81,6 +84,8 @@ _Visitor? _visitorOf(QueryDocumentSnapshot<Map<String, dynamic>> doc, String day
     if (raw['sayAt'] is Timestamp) 'sayAt': raw['sayAt'],
     if (raw['to'] is String) 'to': raw['to'],
     if (raw['at'] is String && (raw['at'] as String).length <= 12) 'at': raw['at'],
+    if (doc.data()['profileImageUrl'] is String && _cloudinary(doc.data()['profileImageUrl'] as String))
+      'ownerImage': doc.data()['profileImageUrl'],
   });
 }
 
@@ -282,8 +287,17 @@ class _AnimalParkPageState extends State<AnimalParkPage> {
   void initState() {
     super.initState();
     if (widget.preview) {
+      var i = 0;
       _all = [
-        for (final v in _previewVisitors(null)) v,
+        for (final v in _previewVisitors(null))
+          _Visitor(v.id, {
+            ...v.data(),
+            if (i++ % 2 == 0) 'at': '',
+            if (v.id == 'p2') 'ownerImage': 'assets/park2/face1.jpg',
+            if (v.id == 'p4') 'animal': '猫',
+            if (v.id == 'p3') 'animal': 'うさぎ',
+          }),
+        _Visitor('me', {'petName': 'こてつ', 'petImage': 'assets/photos/pet_g.jpg', 'at': ''}),
       ];
       return;
     }
@@ -349,91 +363,15 @@ class _AnimalParkPageState extends State<AnimalParkPage> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final top = MediaQuery.of(context).padding.top;
-    final total = _all.length;
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F1E7),
-      body: CustomScrollView(slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(18, top + 14, 18, 10),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('どうぶつ公園', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: _ink)),
-                  const SizedBox(height: 2),
-                  Text('${_sceneLabel(now)}の公園', style: TextStyle(fontSize: 13, color: Colors.grey[700])),
-                ]),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.pets, size: 16, color: _orange),
-                  const SizedBox(width: 5),
-                  Text('いま $total匹', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: _ink)),
-                ]),
-              ),
-            ]),
-          ),
-        ),
-        // 地図（押すと、その場所に入る）
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: AspectRatio(
-                aspectRatio: _artW / _artH,
-                child: LayoutBuilder(builder: (context, c) {
-                  final sc = c.maxWidth / _artW;
-                  Offset at(double x, double y) => Offset(x * sc, y * sc);
-                  return Stack(children: [
-                    Positioned.fill(child: Image.asset(_art, fit: BoxFit.fill)),
-                    Positioned.fill(child: IgnorePointer(child: ColoredBox(color: _tintOf(now)))),
-                    for (final s in _spots)
-                      if (_liveAt(s.key, now))
-                        Positioned(
-                          left: at(s.ax, s.ay).dx - 70,
-                          top: at(s.ax, s.ay).dy - 70,
-                          width: 140,
-                          height: 140,
-                          child: const IgnorePointer(child: _LiveRing()),
-                        ),
-                    Positioned.fill(child: IgnorePointer(child: _SeasonFx(season: _seasonOf(now)))),
-                    for (final s in _spots)
-                      Positioned(
-                        left: at(s.ax, s.ay).dx - 70,
-                        top: at(s.ax, s.ay).dy - 64,
-                        width: 140,
-                        height: at(0, s.ly - s.ay).dy + 84,
-                        child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _open(s)),
-                      ),
-                    for (final s in _spots) _label(s, at(s.lx, s.ly), now),
-                  ]);
-                }),
-              ),
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 20, 18, 8),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              const Text('場所をえらぶ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: _ink)),
-              const Spacer(),
-              Text('地図を押しても入れます', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-            ]),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 28),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate((_, i) => _row(_spots[i], now), childCount: _spots.length),
-          ),
-        ),
-      ]),
+      backgroundColor: const Color(0xFF8CC265),
+      body: _ParkWorld(
+        all: _all,
+        uid: _uid,
+        preview: widget.preview,
+        liveAt: _liveAt,
+        onOpen: (k) => _open(_spots.firstWhere((s) => s.key == k)),
+      ),
     );
   }
 

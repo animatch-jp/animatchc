@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 380" width="840" height="760">
+<defs>
+  <linearGradient id="wallF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#f3e4cc"/></linearGradient>
+  <linearGradient id="wallS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6d3b4"/><stop offset="1" stop-color="#d8c29f"/></linearGradient>
+  <linearGradient id="roofF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef7a5f"/><stop offset="1" stop-color="#d85a43"/></linearGradient>
+  <linearGradient id="roofS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8493a"/><stop offset="1" stop-color="#b03d31"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f1fb"/><stop offset=".55" stop-color="#a8d8ee"/><stop offset="1" stop-color="#86c3e0"/></linearGradient>
+  <linearGradient id="door" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a45"/><stop offset="1" stop-color="#7c5233"/></linearGradient>
+  <radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1e3a12" stop-opacity=".35"/><stop offset="1" stop-color="#1e3a12" stop-opacity="0"/></radialGradient>
+  <pattern id="tiles" width="16" height="11" patternUnits="userSpaceOnUse"><path d="M0 11 Q8 3 16 11" fill="none" stroke="#b8452f" stroke-width="1.6" opacity=".55"/></pattern>
+  <pattern id="tilesS" width="16" height="11" patternUnits="userSpaceOnUse" patternTransform="skewY(-31)"><path d="M0 11 Q8 3 16 11" fill="none" stroke="#8f3127" stroke-width="1.6" opacity=".5"/></pattern>
+  <pattern id="siding" width="10" height="9" patternUnits="userSpaceOnUse"><path d="M0 8.5 H10" stroke="#e2cfae" stroke-width="1"/></pattern>
+</defs>
+<!-- かげ -->
+<ellipse cx="225" cy="318" rx="190" ry="30" fill="url(#sh)"/>
+<!-- 庭の草のふち -->
+<!-- 横の壁 -->
+<path d="M300 300 L360 264 L360 168 L300 204 Z" fill="url(#wallS)"/>
+<path d="M300 300 L360 264 L360 168 L300 204 Z" fill="url(#siding)" opacity=".6"/>
+<!-- 横の窓 -->
+<path d="M318 246 L342 232 L342 200 L318 214 Z" fill="#7a5638"/>
+<path d="M321 242 L339 231 L339 204 L321 215 Z" fill="url(#glass)"/>
+<!-- 正面の壁 -->
+<rect x="80" y="204" width="220" height="96" fill="url(#wallF)"/>
+<rect x="80" y="204" width="220" height="96" fill="url(#siding)" opacity=".8"/>
+<!-- 土台 -->
+<rect x="76" y="292" width="228" height="12" rx="3" fill="#b9ab96"/>
+<path d="M300 304 L364 266 L364 256 L304 292 Z" fill="#a3957f"/>
+<g fill="#a89a84" opacity=".7"><rect x="92" y="295" width="18" height="6" rx="2"/><rect x="132" y="295" width="22" height="6" rx="2"/><rect x="232" y="295" width="20" height="6" rx="2"/><rect x="270" y="295" width="18" height="6" rx="2"/></g>
+<!-- 角の柱 -->
+<rect x="78" y="204" width="7" height="92" fill="#eadcc3"/><rect x="295" y="204" width="7" height="92" fill="#e0cfb2"/>
+<!-- 屋根の下のかげ -->
+<rect x="80" y="204" width="220" height="10" fill="#000" opacity=".08"/>
+<!-- 屋根：横（奥へ） -->
+<path d="M190 92 L250 56 L384 170 L324 206 Z" fill="url(#roofS)"/>
+<path d="M190 92 L250 56 L384 170 L324 206 Z" fill="url(#tilesS)"/>
+<!-- 屋根：正面の三角の壁（妻） -->
+<path d="M92 204 L190 112 L288 204 Z" fill="#f7ead4"/>
+<path d="M92 204 L190 112 L288 204 Z" fill="url(#siding)" opacity=".7"/>
+<!-- 丸い窓 -->
+<circle cx="190" cy="168" r="17" fill="#7a5638"/><circle cx="190" cy="168" r="13" fill="url(#glass)"/>
+<path d="M190 155 V181 M177 168 H203" stroke="#fff" stroke-width="2.2"/>
+<!-- 屋根：正面のふち -->
+<path d="M64 214 L190 92 L316 214 L300 216 L190 110 L80 216 Z" fill="url(#roofF)"/>
+<path d="M64 214 L190 92 L196 98 L76 218 Z" fill="#c14c38" opacity=".5"/>
+<path d="M190 92 L250 56 L256 62 L196 98 Z" fill="#a8392d"/>
+<path d="M316 214 L384 170 L388 178 L320 222 Z" fill="#9e3329"/>
+<!-- えんとつ -->
+<path d="M290 96 L314 82 L314 52 L290 66 Z" fill="#a85a42"/>
+<rect x="270" y="66" width="20" height="44" fill="#c66e52"/>
+<path d="M270 66 L290 66 L314 52 L294 52 Z" fill="#8e4734"/>
+<rect x="267" y="62" width="26" height="7" rx="2" fill="#d9846a"/>
+<g fill="#fff" opacity=".85"><circle cx="292" cy="40" r="7"/><circle cx="302" cy="30" r="9"/><circle cx="316" cy="22" r="7"/></g>
+<!-- ドア -->
+<rect x="170" y="236" width="44" height="60" rx="4" fill="#f1e2c6"/>
+<path d="M174 296 V244 Q174 240 178 240 H206 Q210 240 210 244 V296 Z" fill="url(#door)"/>
+<rect x="179" y="248" width="26" height="18" rx="3" fill="url(#glass)" opacity=".9"/>
+<rect x="179" y="272" width="11" height="18" rx="2" fill="#000" opacity=".08"/><rect x="194" y="272" width="11" height="18" rx="2" fill="#000" opacity=".08"/>
+<circle cx="203" cy="276" r="2.6" fill="#f3c34d"/>
+<!-- ドアの上のひさし -->
+<path d="M162 236 L222 236 L216 226 L168 226 Z" fill="#4f9a6a"/>
+<rect x="162" y="236" width="60" height="4" fill="#3c7d54"/>
+<!-- 階段とマット -->
+<rect x="166" y="300" width="52" height="6" rx="2" fill="#cfc2ad"/><rect x="162" y="306" width="60" height="6" rx="2" fill="#bdb09a"/>
+<ellipse cx="192" cy="316" rx="20" ry="4" fill="#d9744e" opacity=".9"/>
+<!-- 正面の窓（2つ） -->
+<g id="win">
+ <rect x="100" y="234" width="46" height="40" rx="3" fill="#8a6142"/>
+ <rect x="104" y="238" width="38" height="32" rx="2" fill="url(#glass)"/>
+ <path d="M123 238 V270 M104 254 H142" stroke="#fff" stroke-width="2.4"/>
+ <path d="M106 240 L118 240 L106 254 Z" fill="#fff" opacity=".45"/>
+ <path d="M104 238 Q112 248 104 262 Z" fill="#ffb3a3" opacity=".9"/><path d="M142 238 Q134 248 142 262 Z" fill="#ffb3a3" opacity=".9"/>
+ <!-- 花の箱 -->
+ <rect x="98" y="274" width="50" height="9" rx="2" fill="#8a6142"/>
+ <g><circle cx="105" cy="272" r="4" fill="#ff6f91"/><circle cx="114" cy="270" r="4.4" fill="#ffd23f"/><circle cx="124" cy="272" r="4" fill="#fff"/><circle cx="133" cy="270" r="4.4" fill="#ff6f91"/><circle cx="142" cy="272" r="4" fill="#b68cff"/></g>
+ <g fill="#5aa84f"><circle cx="109" cy="275" r="3"/><circle cx="128" cy="275" r="3"/><circle cx="138" cy="275" r="3"/></g>
+</g>
+<use href="#win" x="134"/>
+<!-- 看板（ハートと足あと） -->
+<path d="M228 222 V212" stroke="#6b4a2e" stroke-width="2"/><path d="M268 222 V212" stroke="#6b4a2e" stroke-width="2"/>
+<rect x="222" y="196" width="52" height="20" rx="6" fill="#fff" stroke="#e7d8c0"/>
+<path d="M240 210 c-6-4-7-9-3-10 2-.6 3 .6 3 1.6 0-1 1-2.2 3-1.6 4 1 3 6-3 10z" fill="#ff6f91"/>
+<g fill="#e0663d"><circle cx="252" cy="207" r="2.6"/><circle cx="256.5" cy="202.5" r="1.6"/><circle cx="260.5" cy="202.5" r="1.6"/><circle cx="264" cy="205.5" r="1.5"/><circle cx="248" cy="203.5" r="1.5"/></g>
+<!-- 庭のさくと花 -->
+<g fill="#fff" stroke="#e6ddcd" stroke-width=".8">
+ <rect x="40" y="318" width="5" height="22" rx="1"/><rect x="58" y="318" width="5" height="22" rx="1"/><rect x="76" y="318" width="5" height="22" rx="1"/><rect x="94" y="318" width="5" height="22" rx="1"/><rect x="112" y="318" width="5" height="22" rx="1"/><rect x="130" y="318" width="5" height="22" rx="1"/>
+ <rect x="252" y="318" width="5" height="22" rx="1"/><rect x="270" y="318" width="5" height="22" rx="1"/><rect x="288" y="318" width="5" height="22" rx="1"/><rect x="306" y="318" width="5" height="22" rx="1"/><rect x="324" y="318" width="5" height="22" rx="1"/><rect x="342" y="318" width="5" height="22" rx="1"/>
+ <rect x="36" y="324" width="104" height="4" rx="2"/><rect x="248" y="324" width="104" height="4" rx="2"/>
+</g>
+<!-- 鉢植え -->
+<g transform="translate(150 296)"><path d="M0 0 H14 L12 12 H2 Z" fill="#c56b47"/><circle cx="7" cy="-5" r="8" fill="#5aa84f"/><circle cx="4" cy="-8" r="3" fill="#7cc46a"/></g>
+<g transform="translate(222 296)"><path d="M0 0 H14 L12 12 H2 Z" fill="#c56b47"/><circle cx="7" cy="-5" r="8" fill="#5aa84f"/><circle cx="9" cy="-9" r="3" fill="#ff8fb0"/><circle cx="3" cy="-4" r="2.6" fill="#ff8fb0"/></g>
+<!-- えさの皿 -->
+<ellipse cx="248" cy="310" rx="9" ry="3.5" fill="#4f8fe0"/><ellipse cx="248" cy="308.5" rx="6" ry="2" fill="#c98c4f"/>
+</svg>
