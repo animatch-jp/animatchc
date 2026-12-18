@@ -289,8 +289,6 @@ Widget build(BuildContext context) {
                         fontSize: 32,
                         fontWeight: FontWeight.w900,
                         color: Colors.white)),
-                const Text('Find Your Wild Connection',
-                    style: TextStyle(fontSize: 14, color: Colors.white70)),
                 const SizedBox(height: 18),
                 AnimaruGuide(step: null, message: _guideMsg, mood: _guideMood),
               ],

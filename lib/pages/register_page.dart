@@ -206,8 +206,6 @@ class _RegisterPageState extends State<RegisterPage> {
                   const SizedBox(height: 16),
                   const Text('AniMatch',
                       style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white)),
-                  const Text('Find Your Wild Connection',
-                      style: TextStyle(fontSize: 13, color: Colors.white70)),
                   const SizedBox(height: 18),
                   AnimaruGuide(
                     step: 0,
